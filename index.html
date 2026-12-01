@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guidance Management System</title>
+<style>
+:root{--navy:#0f1b3d;--navy2:#1b2a63;--blue:#2447c9;--bg:#eff2f9;--card:#fff;--line:#e3e7f1;--tx:#111a33;--mut:#6b7590;--gold:#f6b81a;--red:#d6124a;--grn:#12a36b;--vio:#5b3df0;--amb:#e8890c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0f1b3d,#2447c9);padding:16px}
+.lcard{background:#fff;border-radius:18px;padding:32px;width:100%;max-width:420px;box-shadow:0 20px 60px #0006}
+.crest{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8890c);display:grid;place-items:center;font-size:26px;margin-bottom:12px}
+.lcard h1{margin:0 0 2px;font-size:20px}.lcard p{margin:0 0 20px;color:var(--mut)}
+label{display:block;font-weight:600;font-size:12px;margin:12px 0 5px;color:#37425f}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #2447c955;border-color:var(--blue)}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--navy2);color:#fff}
+.btn.full{width:100%;margin-top:18px;padding:12px}
+.btn.sec{background:#eef1f8;color:var(--navy2)}.btn.red{background:var(--red)}.btn.gold{background:var(--gold);color:#222}.btn.vio{background:var(--vio)}.btn.sm{padding:6px 10px;font-size:12px}
+.demo{margin-top:20px;background:#f4f7ff;border:1px dashed #9db0ee;border-radius:10px;padding:12px;font-size:12px}
+.demo b{display:block;margin-bottom:6px;color:var(--navy2)}
+.demo button{all:unset;cursor:pointer;display:block;padding:5px 0;color:var(--blue)}
+.demo button:hover{text-decoration:underline}
+.err{color:var(--red);font-size:12px;margin-top:10px;min-height:14px}
+/* app shell */
+#app{display:grid;grid-template-columns:260px 1fr;grid-template-rows:64px 1fr;height:100vh}
+header{grid-column:1/3;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.brand{display:flex;gap:12px;align-items:center}.brand .crest{width:38px;height:38px;font-size:18px;margin:0}
+.brand b{display:block;font-size:15px;letter-spacing:.2px}.brand small{color:var(--mut);font-size:11px;letter-spacing:1px}
+.hr{display:flex;align-items:center;gap:14px}
+.pill{background:#e6f7ef;color:#0a7a4f;border-radius:99px;padding:5px 12px;font-weight:600;font-size:12px}
+.pill.demo{background:#fff4d6;color:#8a5a00;margin:0;border:0}
+nav{background:var(--navy);color:#cfd7ee;overflow:auto;padding:14px 12px}
+nav .org{padding:6px 10px 14px;border-bottom:1px solid #ffffff1a;margin-bottom:10px}
+nav .org small{color:#8fa0d6;font-weight:700;letter-spacing:1px;font-size:10px}nav .org b{display:block;color:#fff;margin-top:3px}
+nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;color:#cfd7ee;text-decoration:none;cursor:pointer;margin-bottom:3px;font-weight:500}
+nav a:hover{background:#ffffff12}nav a.on{background:var(--blue);color:#fff}
+nav a .tag{margin-left:auto;background:var(--gold);color:#222;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px}
+nav a.out{margin-top:14px;border-top:1px solid #ffffff1a;border-radius:0;padding-top:16px}
+main{overflow:auto;padding:24px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:20px}.ph p{margin:3px 0 0;color:var(--mut)}
+.hero{background:linear-gradient(135deg,#0f1b3d,#1b2a63);color:#fff;border-radius:16px;padding:26px;margin-bottom:18px}
+.hero small{color:var(--gold);font-weight:700;letter-spacing:1px}.hero h2{margin:6px 0;font-size:26px}.hero p{color:#c3cdf0;margin:0 0 14px}
+.hero .btns{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer}
+.stat:hover{border-color:var(--blue)}.stat small{color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.5px;text-transform:uppercase}
+.stat b{display:block;font-size:30px;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}.tools input{flex:1;min-width:200px}.tools select{width:auto;min-width:160px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.6px;color:var(--mut);text-transform:uppercase;padding:12px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid #f0f2f8;vertical-align:top}
+tr:hover td{background:#fafbff}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#eef1f8;color:#37425f}
+.chip.g{background:#e6f7ef;color:#0a7a4f}.chip.r{background:#fde6ee;color:#b00c3b}.chip.a{background:#fff1d8;color:#9a5a00}.chip.b{background:#e6ecff;color:#1c3aa8}.chip.v{background:#efe9ff;color:#4a2fd0}
+.sub{color:var(--mut);font-size:12px}
+.act button{margin-right:4px}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}.bar span{width:130px;font-size:12px}.bar i{display:block;height:12px;background:linear-gradient(90deg,var(--blue),#6f8bff);border-radius:6px}
+.ev{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cal .h{background:#f6f8fc;text-align:center;padding:8px;font-weight:700;font-size:12px}
+.cal .d{min-height:96px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:6px;font-size:12px}
+.cal .d:nth-child(7n+1){border-left:0}.cal .d.o{background:#fafbfd;color:#aab}.cal .d.t{background:#eef3ff}
+.cal .e{display:block;margin-top:3px;padding:2px 6px;border-radius:5px;font-size:11px;background:#e6ecff;color:#1c3aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .e.i{background:#fff1d8;color:#9a5a00}.cal .e.f{background:#efe9ff;color:#4a2fd0}
+.tl{border-left:3px solid var(--line);margin-left:8px;padding-left:18px}
+.tl .it{position:relative;margin-bottom:16px}.tl .it:before{content:"";position:absolute;left:-26px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--blue);border:2px solid #fff}
+.tl .it.v:before{background:var(--red)}.tl .it.i:before{background:var(--amb)}.tl .it.c:before{background:var(--vio)}
+.notice{background:#0f1b3d;color:#dbe3ff;border-radius:12px;padding:16px;margin-bottom:18px}.notice b{color:var(--gold)}
+.mask .pii{filter:blur(5px)}
+.modal{position:fixed;inset:0;background:#0b1230aa;display:grid;place-items:center;padding:16px;z-index:9}
+.mbox{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:24px}
+.mbox h3{margin:0 0 4px}.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;z-index:20}
+@media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:64px auto 1fr;height:auto}header{grid-column:1}nav{display:flex;overflow:auto;gap:4px;padding:8px}nav .org{display:none}nav a{white-space:nowrap}main{padding:14px}.grid2,.row2{grid-template-columns:1fr}.hr .pill{display:none}}
+@media print{#login,header,nav,.tools,.noprint,.btn{display:none!important}#app{display:block;height:auto}main{padding:0;overflow:visible}.card{border:0}body{background:#fff}}
+.lnk{cursor:pointer;color:var(--navy2)}.lnk:hover{text-decoration:underline}
+.drop{display:block;border:2px dashed #9db0ee;background:#f4f7ff;border-radius:14px;padding:34px;text-align:center;cursor:pointer}.drop.over{background:#e6ecff;border-color:var(--blue)}
+.cal .d{cursor:pointer}.cal .d:hover{background:#f5f8ff}.cal .e.m{background:#dff5ea;color:#0a6b46;cursor:pointer}.cal .e.m.done{opacity:.55;text-decoration:line-through}
+.tagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tagbox{background:var(--navy);color:#fff;border:4px solid #fff;outline:1px solid var(--line);border-radius:14px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;text-align:center;padding:14px;box-shadow:0 2px 10px #0f1b3d22}
+.tagbox:hover{background:var(--navy2)}.tagbox b{font-size:15px;letter-spacing:.8px;text-transform:uppercase}.tagbox span{font-size:34px;font-weight:700}.tagbox.zero{opacity:.55}
+.selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff4f6;border:1px solid #f3b8c8;border-radius:10px;padding:10px 14px;margin:12px 0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login">
+  <form class="lcard" id="lf" autocomplete="off">
+    <div class="crest">🎓</div>
+    <h1>Guidance Management System</h1>
+    <p>Enter the access password to continue.</p>
+    <label for="lp">Password</label><input id="lp" type="password" placeholder="Password" autofocus>
+    <div class="err" id="le"></div>
+    <button class="btn full" id="lb">Enter</button>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <div class="brand"><div class="crest">🎓</div><div><b class="sn">Guidance Office</b><small>GUIDANCE MANAGEMENT SYSTEM</small></div></div>
+    <div class="hr"><span class="pill">● Saved on this device</span><button class="btn sec sm" onclick="logout()">Lock</button></div>
+  </header>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=s=>s?new Date(s+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
+const KEY='gms_v3', SES='gms_session';
+const ENC=/*__ENC__*/{"s":"4/vatizR4/ebqD8YztstJw==","i":"5swo7wCrSg11yqOw","n":600000,"d":"eRWDhuNVDZJtxkYiSX3CwLDv6wbE5PETa2YquuYtEsQSiUTqbQRahuH1VZ93ujmzi8EZ51+ZSAimJy5Ziej9SXYDseanJHvuvW9ygbmmWeRfbAkLFKFPulYdoAIOO61ecqKErU/WV8B/Q+KPyA=="};
+const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
+const toks=n=>clean(n).toUpperCase().replace(/[.,]/g,' ').split(' ').filter(t=>t.length>2);
+const sortStudents=a=>a.sort((x,y)=>(x.grade-y.grade)||String(x.section).localeCompare(y.section)||String(x.name).localeCompare(y.name));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.s),iterations:ENC.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.i)},key,b64(ENC.d));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+function seedFrom(d){
+  const flagged=new Set(d.heeadsss.filter(h=>h.risk!=='NO RISK INDICATED'&&h.student).map(h=>h.student));
+  const students=d.students.map(s=>({id:s.id,lrn:'',name:s.name,sex:s.sex,grade:s.grade,section:s.section,adviser:s.adviser,guardian:'',contact:'',status:flagged.has(s.id)?'Monitoring':'Active'}));
+  sortStudents(students);
+  return{v:3,settings:d.settings||{school:'School Guidance Office',sy:'2026-2027'},students,heeadsss:d.heeadsss,violations:[],interventions:[],counseling:[],cpp:[],meetings:[],files:[],audit:[]};
+}
+let DB=null,ORIG=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+let ME=null;
+const log=(a,d)=>{if(!DB)return;DB.audit.unshift({t:new Date().toLocaleString('en-PH'),a,d});DB.audit=DB.audit.slice(0,300);save()};
+const sn=id=>{const s=DB.students.find(x=>x.id===id);return s?s.name:'—'};
+const chip=(t,c)=>`<span class="chip ${c||''}">${esc(t)}</span>`;
+const stat=s=>chip(s,{Cancelled:'r',Pending:'a',Ongoing:'b',Closed:'g',Awaiting:'a',Completed:'g',Scheduled:'b','Follow-up':'v',Active:'g',Monitoring:'a',Transferred:'',Referred:'v','Active plan':'b'}[s]);
+const lvl=s=>chip(s,{Minor:'',Major:'a',Grave:'r',Low:'g',Moderate:'a',High:'r',Imminent:'r'}[s]);
+const nextCode=(arr,p)=>p+'-'+String(arr.length+1).padStart(4,'0');
+
+/* ---------- modules config ---------- */
+const opt=a=>a;
+const M={
+ students:{title:'Student Guidance Profiles',sub:'Maintain learner records, parent contact details, and guidance histories.',add:'Add Student Profile',key:'students',prefix:null,
+  fields:[['lrn','LRN','text'],['name','Full name (Last, First M.)','text',1],['sex','Sex','select',1,['M','F']],['grade','Grade level','select',1,[7,8,9,10,11,12]],['section','Section','text',1],['adviser','Class adviser','text'],['guardian','Parent / guardian','text'],['contact','Contact no.','text'],['status','Status','select',1,['Active','Monitoring','Transferred']]],
+  filter:['grade','section','status'],
+  cols:[['LRN',r=>esc(r.lrn)||'—'],['Student',r=>`<b class="lnk" onclick="profile('${r.id}')">${esc(r.name)}</b><div class="sub">${r.sex==='M'?'Male':'Female'}</div>`],['Grade & Section',r=>`${r.grade} – ${esc(r.section)}<div class="sub">${esc(r.adviser||'')}</div>`],['Parent / Contact',r=>`${esc(r.guardian||'—')}<div class="sub">${esc(r.contact)}</div>`],['Cases',r=>DB.violations.filter(v=>v.student===r.id).length],['Status',r=>stat(r.status)]]},
+ violations:{title:'Violation Records & Disciplinary Cases',sub:'Document rule violations, incident reports and case progression.',add:'Record Violation',key:'violations',prefix:'VC',
+  fields:[['student','Student','student',1],['date','Incident date','date',1],['category','Category','select',1,['Bullying','Threats','Fighting','Teenage Pregnancy','Tardiness','Absenteeism','Cheating','Dress code','Substance','Property damage','Others']],['level','Offense level','select',1,['Minor','Major','Grave']],['description','Description','textarea'],['status','Case status','select',1,['Pending','Ongoing','Closed']]],
+  filter:['category','status','level'],
+  cols:[['Case no.',r=>`<b>${r.code}</b>`],['Student',r=>esc(sn(r.student))],['Date',r=>fmt(r.date)],['Violation',r=>`${esc(r.category)}<div class="sub">${esc(r.description)}</div>`],['Level',r=>lvl(r.level)],['Status',r=>stat(r.status)]]},
+ interventions:{title:'Intervention Management',sub:'Monitor parent conferences, behavior contracts and outcomes.',add:'Add Intervention',key:'interventions',prefix:'IV',
+  fields:[['student','Student','student',1],['type','Type','select',1,['Parent conference','Behavior contract','Peer mediation','Community service','Home visit','Referral']],['start','Start date','date',1],['followup','Follow-up date','date'],['personnel','Responsible personnel','text',1],['status','Status','select',1,['Awaiting','Ongoing','Completed']],['outcome','Observed outcome','textarea']],
+  filter:['type','status'],
+  cols:[['Code',r=>`<b>${r.code}</b>`],['Student',r=>esc(sn(r.student))],['Type',r=>esc(r.type)],['Personnel',r=>esc(r.personnel)],['Dates',r=>`${fmt(r.start)}<div class="sub">Follow-up: ${fmt(r.followup)}</div>`],['Status',r=>stat(r.status)],['Outcome',r=>esc(r.outcome)||'—']]},
+ counseling:{title:'Counseling Management',sub:'Confidential sessions, behavioral coaching, action plans and crisis support.',add:'Document Counseling Session',key:'counseling',prefix:'CS',
+  fields:[['student','Student','student',1],['format','Session format','select',1,['Individual','Group','Crisis','Career','Family']],['date','Date','date',1],['counselor','Counselor','text',1],['status','Status','select',1,['Scheduled','Completed','Follow-up']],['summary','Summary / plan','textarea']],
+  filter:['format','status'],
+  cols:[['Code',r=>`<b>${r.code}</b>`],['Student',r=>esc(sn(r.student))],['Format',r=>esc(r.format)],['Counselor',r=>esc(r.counselor)],['Date',r=>fmt(r.date)],['Status',r=>stat(r.status)],['Summary',r=>esc(r.summary)]]},
+ cpp:{title:'Child Protection Intake & Referral',sub:'Standardized intake, safety assessment and referral for sensitive cases (DepEd DO 40, s. 2012).',add:'New CPP Intake Sheet',key:'cpp',prefix:'CPP',
+  fields:[['student','Learner','student',1],['category','Category','select',1,['Bullying','Physical abuse','Neglect','Online harassment','Sexual harassment','Other']],['risk','Risk level','select',1,['Low','Moderate','High','Imminent']],['date','Date reported','date',1],['respondent','Respondent','text'],['referral','External referral','select',0,['None','BCPC','MSWDO','PNP-WCPD']],['status','Status','select',1,['Active plan','Referred','Closed']],['notes','Notes','textarea']],
+  filter:['category','risk','status'],
+  cols:[['Control no.',r=>`<b>${r.code}</b>`],['Learner',r=>`<span class="pii">${esc(sn(r.student))}</span>`],['Category',r=>esc(r.category)],['Risk',r=>lvl(r.risk)],['Reported',r=>fmt(r.date)],['Referral',r=>esc(r.referral)],['Status',r=>stat(r.status)]]}
+};
+
+/* ---------- routing ---------- */
+const NAV=[['dashboard','▦','Dashboard'],['calendar','📅','Guidance Calendar'],['students','👥','Student Profiles'],['heeadsss','🩺','HEEADSSS Screening','NEW'],['cpp','🛡','Child Protection (CPP)','DO 40'],['violations','⚠','Violation Records'],['tags','🏷','Total Cases'],['interventions','✨','Interventions'],['counseling','💬','Counseling'],['history','🕘','Case History'],['reports','📄','Reports'],['files','📁','Files & Import'],['audit','🔒','Audit Log'],['settings','⚙','Settings']];
+let route='dashboard', calMonth=new Date(), maskCPP=false;
+function go(r){route=r;if(r==='tags')TG='';render()}
+function render(){
+  $('.sn') && document.querySelectorAll('.sn').forEach(e=>e.textContent=DB.settings.school);
+  $('#nav').innerHTML=`<div class="org"><small>● DEPARTMENT OF EDUCATION</small><b>${esc(DB.settings.school)}</b><div class="sub" style="color:#8fa0d6">SY ${esc(DB.settings.sy)}</div></div>`+
+    NAV.map(n=>`<a class="${route===n[0]?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}${n[3]?`<span class="tag">${n[3]}</span>`:''}</a>`).join('')+`<a class="out" onclick="logout()">⎋ Lock</a>`;
+  const fn={dashboard,calendar,history,reports,audit,settings,heeadsss,tags,files:filesPage}[route];
+  $('#main').innerHTML=''; $('#main').scrollTop=0;
+  if(fn)fn(); else crud(route);
+}
+
+/* ---------- generic CRUD page ---------- */
+let Q={};const SEL=new Set();
+function selOne(id,c){c?SEL.add(id):SEL.delete(id);crud('students')}
+function selAll(c){(window._rows||[]).forEach(r=>c?SEL.add(r.id):SEL.delete(r.id));crud('students')}
+function delSelected(){
+  const ids=[...SEL];if(!ids.length)return;
+  const n=['violations','interventions','counseling','cpp','meetings'].reduce((a,k)=>a+DB[k].filter(x=>SEL.has(x.student)).length,0)+(DB.heeadsss||[]).filter(h=>SEL.has(h.student)).length;
+  askStrong(`You are about to delete ${ids.length} student profile(s)${n?` and ${n} linked record(s) (meetings, cases, HEEADSSS results)`:''}. This cannot be undone.`,ids.length>=10,()=>{
+    ['violations','interventions','counseling','cpp','meetings'].forEach(k=>DB[k]=DB[k].filter(x=>!SEL.has(x.student)));
+    DB.heeadsss=(DB.heeadsss||[]).filter(h=>!SEL.has(h.student));DB.students=DB.students.filter(x=>!SEL.has(x.id));
+    log('Deleted',ids.length+' student profiles (bulk)');SEL.clear();save();toast(ids.length+' profile(s) deleted');render();
+  });
+}
+function askStrong(msg,typed,yes,label,title){label=label||'Yes, delete';title=title||'Are you sure?';
+  const m=$('#modal');m.innerHTML='<div class="modal"><div class="mbox"><h3>⚠ '+title+'</h3><p id=\"askmsg\"></p>'+(typed?'<label>Type DELETE to confirm</label><input id="askt" autocomplete="off" placeholder="DELETE">':'')+'<div class="mfoot"><button type="button" class="btn sec" id="askno">Cancel</button><button type="button" class="btn red" id="askyes"'+(typed?' disabled':'')+'>'+label+'</button></div></div></div>';
+  $('#askmsg').textContent=msg;$('#askno').onclick=()=>m.innerHTML='';$('#askyes').onclick=()=>{m.innerHTML='';yes()};
+  if(typed)$('#askt').oninput=e=>{$('#askyes').disabled=e.target.value.trim()!=='DELETE'};
+}
+function crud(k){
+  const m=M[k], q=Q[k]||(Q[k]={s:'',f:{}});
+  const rows=DB[m.key].filter(r=>{
+    const hay=(Object.values(r).join(' ')+' '+sn(r.student)).toLowerCase();
+    return hay.includes(q.s.toLowerCase())&&Object.entries(q.f).every(([f,v])=>!v||String(r[f])===v)
+  });
+  const filters=m.filter.map(f=>{const vals=[...new Set(DB[m.key].map(r=>r[f]))];return `<select onchange="Q.${k}.f.${f}=this.value;crud('${k}')"><option value="">All ${f}</option>${vals.map(v=>`<option ${String(q.f[f])===String(v)?'selected':''}>${esc(v)}</option>`).join('')}</select>`}).join('');
+  const isCPP=k==='cpp';window._rows=rows;const isS=k==='students',allSel=isS&&rows.length>0&&rows.every(r=>SEL.has(r.id));
+  $('#main').innerHTML=`<div class="${isCPP&&maskCPP?'mask':''}">
+  <div class="card ph"><div><h2>${m.title}</h2><p>${m.sub}</p></div><div>${isCPP?`<button class="btn sec" onclick="maskCPP=!maskCPP;crud('cpp')">👁 ${maskCPP?'Show':'Mask'} Identities</button> `:''}<button class="btn" onclick="form('${k}')">＋ ${m.add}</button></div></div>
+  ${isCPP?`<div class="notice"><b>CONFIDENTIALITY MANDATE (DEPED ORDER NO. 40, S. 2012).</b> All records, statements and identities of children must be kept strictly confidential. Unauthorized disclosure is punishable by administrative and legal sanctions.</div>`:''}
+  <div class="card"><div class="tools" style="margin-top:0"><input placeholder="Search…" value="${esc(q.s)}" oninput="Q.${k}.s=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{crud('${k}');const i=document.querySelector('.tools input');i.focus();i.setSelectionRange(99,99)},250)">${filters}<button class="btn sec" onclick="Q.${k}={s:'',f:{}};crud('${k}')">↻ Reset</button></div>
+  ${isS&&SEL.size?`<div class="selbar"><b>${SEL.size} selected</b>${!allSel?`<button class="btn sec sm" onclick="selAll(true)">Select all ${rows.length} matching</button>`:''}<button class="btn sec sm" onclick="SEL.clear();crud('students')">Clear</button><button class="btn red sm" onclick="delSelected()">🗑 Delete selected</button></div>`:''}
+  <table><thead><tr>${isS?`<th style="width:34px"><input type="checkbox" title="Select all matching" ${allSel?'checked':''} onclick="selAll(this.checked)"></th>`:''}${m.cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>Actions</th></tr></thead><tbody>
+  ${rows.slice(0,100).map(r=>`<tr>${isS?`<td><input type="checkbox" ${SEL.has(r.id)?'checked':''} onclick="selOne('${r.id}',this.checked)"></td>`:''}${m.cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td class="act">${k==='students'?`<button class="btn sm" onclick="profile('${r.id}')">Profile</button>`:''}<button class="btn sec sm" onclick="form('${k}','${r.id}')">Edit</button><button class="btn sec sm" onclick="del('${k}','${r.id}')">Delete</button></td></tr>`).join('')||`<tr><td colspan="${m.cols.length+1}" class="empty">No records found.</td></tr>`}
+  </tbody></table><div class="sub" style="padding:12px 4px 0">Showing ${Math.min(100,rows.length)} of ${rows.length} matching record(s) (${DB[m.key].length} total)${rows.length>100?' — use search or filters to narrow down':''}</div></div></div>`;
+}
+function form(k,id,pre){
+  const m=M[k], r=id?DB[m.key].find(x=>x.id===id):Object.assign({},pre||{});
+  const f=m.fields.map(([key,label,type,req,opts])=>{
+    let v=r[key]??(type==='date'&&!id?today():''), inp;
+    if(type==='select')inp=`<select name="${key}">${opts.map(o=>`<option ${String(o)===String(v)?'selected':''}>${o}</option>`).join('')}</select>`;
+    else if(type==='student')inp=`<select name="${key}" ${req?'required':''}><option value="">— Select student —</option>${DB.students.map(s=>`<option value="${s.id}" ${s.id===v?'selected':''}>${esc(s.name)} (G${s.grade}-${esc(s.section)})</option>`).join('')}</select>`;
+    else if(type==='textarea')inp=`<textarea name="${key}" rows="3">${esc(v)}</textarea>`;
+    else inp=`<input name="${key}" type="${type}" value="${esc(v)}" ${req?'required':''}>`;
+    return `<div class="${type==='textarea'?'':''}"><label>${label}${req?' *':''}</label>${inp}</div>`;
+  }).join('');
+  $('#modal').innerHTML=`<div class="modal"><form class="mbox" onsubmit="saveForm(event,'${k}','${id||''}')"><h3>${id?'Edit':'New'} — ${m.title}</h3><div class="sub">Fields marked * are required.</div><div class="row2">${f}</div><div class="mfoot"><button type="button" class="btn sec" onclick="$('#modal').innerHTML=''">Cancel</button><button class="btn">Save</button></div></form></div>`;
+}
+function saveForm(e,k,id){
+  e.preventDefault(); const m=M[k], fd=Object.fromEntries(new FormData(e.target));
+  if(k==='students')fd.grade=Number(fd.grade);
+  if(id){Object.assign(DB[m.key].find(x=>x.id===id),fd);log('Updated',m.title+' · '+id)}
+  else{const rec=Object.assign({id:k[0]+Date.now()},fd); if(m.prefix)rec.code=nextCode(DB[m.key],m.prefix); DB[m.key].push(rec); log('Created',m.title+' · '+(rec.code||rec.name))}
+  if(k==='students'){
+    const sid=id||DB.students[DB.students.length-1].id,s=DB.students.find(x=>x.id===sid);
+    (DB.heeadsss||[]).filter(h=>h.student===sid).forEach(h=>{h.name=s.name;h.sex=s.sex;h.grade=s.grade;h.section=s.section});
+    sortStudents(DB.students);save();toast(id?'Profile updated':'Student added');render();profile(sid);return;
+  }
+  save(); $('#modal').innerHTML=''; toast('Saved ✓'); render();
+}
+function deleteStudent(id){
+  const s=DB.students.find(x=>x.id===id);if(!s)return;
+  const n=['violations','interventions','counseling','cpp','meetings'].reduce((a,k)=>a+DB[k].filter(x=>x.student===id).length,0)+(DB.heeadsss||[]).filter(h=>h.student===id).length;
+  ask('Delete the profile of '+s.name+'?'+(n?' Their '+n+' linked record(s) (meetings, cases, HEEADSSS result) will be removed too.':'')+' This cannot be undone.',()=>{
+    ['violations','interventions','counseling','cpp','meetings'].forEach(k=>DB[k]=DB[k].filter(x=>x.student!==id));
+    DB.heeadsss=(DB.heeadsss||[]).filter(h=>h.student!==id);DB.students=DB.students.filter(x=>x.id!==id);
+    log('Deleted','Student profile · '+s.name);save();toast('Profile deleted');render();
+  });
+}
+function ask(msg,yes){const m=$('#modal');m.innerHTML='<div class="modal"><div class="mbox"><h3>⚠ Are you sure?</h3><p id="askmsg"></p><div class="mfoot"><button type="button" class="btn sec" id="askno">Cancel</button><button type="button" class="btn red" id="askyes">Yes, delete</button></div></div></div>';$('#askmsg').textContent=msg;$('#askno').onclick=()=>m.innerHTML='';$('#askyes').onclick=()=>{m.innerHTML='';yes()}}
+function del(k,id){ if(k==='students'){closeModal();return deleteStudent(id)} ask('Delete this record? This is logged in the audit trail.',()=>{DB[M[k].key]=DB[M[k].key].filter(x=>x.id!==id); log('Deleted',M[k].title+' · '+id); save(); toast('Deleted'); render()}) }
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------- dashboard ---------- */
+function dashboard(){
+  const v=DB.violations,i=DB.interventions,c=DB.counseling,t=today(),H=DB.heeadsss||[];
+  const S=[['Registered students',DB.students.length,'students'],['Sections',new Set(DB.students.map(s=>s.grade+'|'+s.section)).size,'students'],['HEEADSSS screened',H.length,'heeadsss'],['HEEADSSS urgent',H.filter(h=>h.risk===RISKS[0]).length,'heeadsss'],['Under monitoring',DB.students.filter(x=>x.status==='Monitoring').length,'students'],['Meetings scheduled',DB.meetings.filter(m=>m.status==='Scheduled').length,'calendar'],['Total cases',tagTotal(),'tags'],['Interventions',i.length,'interventions'],['Counseling sessions',c.length,'counseling'],['CPP intakes',DB.cpp.length,'cpp']];
+  const mt=DB.meetings.filter(m=>m.status==='Scheduled');
+  const todayM=mt.filter(m=>m.date===t).sort((a,b)=>a.time.localeCompare(b.time));
+  const soon=mt.filter(m=>m.date>t&&m.date<=addDays(7)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const late=mt.filter(m=>m.date<t).sort((a,b)=>a.date.localeCompare(b.date));
+  const row=(m,c2)=>`<div class="ev" style="cursor:pointer" onclick="meetingView('${m.id}')">${chip(c2||m.type,c2?'r':'b')}<div><b>${esc(sn(m.student))}</b><div class="sub">${fmt(m.date)} · ${tfmt(m.time)} · ${esc(m.type)}</div></div></div>`;
+  const by=RISKS.map(r=>[r,H.filter(h=>h.risk===r).length]);const max=Math.max(1,...by.map(b=>b[1]));
+  $('#main').innerHTML=`<div class="hero"><small>${esc(DB.settings.school.toUpperCase())} · SY ${esc(DB.settings.sy)}</small><h2>Welcome back</h2><p>Learner records, HEEADSSS screening, counseling meetings and case monitoring in one place.</p>
+  <div class="btns"><button class="btn gold" onclick="meetingForm()">＋ Schedule Meeting</button><button class="btn sec" onclick="go('students')">Student Profiles</button><button class="btn sec" onclick="go('heeadsss')">HEEADSSS Screening</button><button class="btn vio" onclick="go('files')">Upload Files</button></div></div>
+  ${DB.students.length?'':'<div class="notice" style="margin-bottom:18px"><b>The system is empty.</b> Upload your class lists, HEEADSSS sheets, case records or meeting schedules and everything will be sorted into the students, screening, calendar and Total Cases pages. <button class="btn gold sm" style="margin-left:8px" onclick="go(\'files\')">Upload files</button></div>'}<div class="stats">${S.map(s=>`<div class="stat" onclick="go('${s[2]}')"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('')}</div>
+  <div class="grid2"><div class="card"><h3 style="margin-top:0">Today's Meetings (${todayM.length})</h3>${todayM.map(m=>row(m)).join('')||'<div class="empty">No meetings today.</div>'}
+  <h3>Next 7 Days (${soon.length})</h3>${soon.map(m=>row(m)).join('')||'<div class="empty">Nothing scheduled this week.</div>'}
+  ${late.length?`<h3>Past due (${late.length})</h3>${late.map(m=>row(m,'Past due')).join('')}`:''}</div>
+  <div class="card"><h3 style="margin-top:0">HEEADSSS Risk Levels</h3>${by.map(([k,n])=>`<div class="bar"><span>${esc(k.replace(' - ',' – '))}</span><i style="width:${n/max*55}%"></i><b>${n}</b></div>`).join('')}</div></div>`;
+}
+
+/* ---------- calendar ---------- */
+function calendar(){
+  const y=calMonth.getFullYear(),mo=calMonth.getMonth(),first=new Date(y,mo,1),start=new Date(y,mo,1-first.getDay());
+  const ev={};const add=(d,html)=>{if(!d)return;(ev[d]=ev[d]||[]).push(html)};
+  const ms=DB.meetings.filter(m=>m.status!=='Cancelled').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  ms.forEach(m=>add(m.date,`<span class="e m ${m.status==='Completed'?'done':''}" title="${esc(sn(m.student))} · ${esc(m.type)}" onclick="event.stopPropagation();meetingView('${m.id}')">${tfmt(m.time)} ${esc(sn(m.student).split(',')[0])}</span>`));
+  DB.counseling.forEach(x=>add(x.date,`<span class="e">💬 ${esc(sn(x.student).split(',')[0])}</span>`));
+  DB.interventions.forEach(x=>{add(x.start,`<span class="e i">✨ ${esc(sn(x.student).split(',')[0])}</span>`);add(x.followup,`<span class="e f">↻ ${esc(sn(x.student).split(',')[0])}</span>`)});
+  let cells='';for(let n=0;n<42;n++){const d=new Date(start);d.setDate(start.getDate()+n);const s=ymd(d);cells+=`<div class="d ${d.getMonth()!==mo?'o':''} ${s===today()?'t':''}" onclick="meetingForm('','${s}')"><b>${d.getDate()}</b>${(ev[s]||[]).join('')}</div>`}
+  const up=ms.filter(m=>m.status==='Scheduled'&&m.date>=today()).slice(0,10);
+  $('#main').innerHTML=`<div class="card ph"><div><h2>Guidance Calendar</h2><p>Click any day to schedule a meeting. Click a meeting to open, edit or complete it.</p></div><div><button class="btn sec" onclick="calMonth=new Date(${y},${mo-1},1);calendar()">‹</button> <b style="padding:0 10px">${first.toLocaleString('en',{month:'long',year:'numeric'})}</b> <button class="btn sec" onclick="calMonth=new Date(${y},${mo+1},1);calendar()">›</button> <button class="btn sec" onclick="calMonth=new Date();calendar()">Today</button> <button class="btn" onclick="meetingForm()">＋ Schedule Meeting</button></div></div>
+  <div class="card"><div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div><div class="sub" style="margin-top:10px"><span class="chip g">Meeting</span> &nbsp;💬 Counseling &nbsp;✨ Intervention &nbsp;↻ Follow-up</div></div>
+  <div class="card"><h3 style="margin-top:0">Upcoming Meetings</h3>${up.map(m=>`<div class="ev" style="cursor:pointer" onclick="meetingView('${m.id}')">${chip(fmt(m.date),'b')}<div><b>${esc(sn(m.student))}</b><div class="sub">${tfmt(m.time)} · ${esc(m.type)}</div></div></div>`).join('')||'<div class="empty">No upcoming meetings. Click a day above or open a student profile to schedule one.</div>'}</div>`;
+}
+
+/* ---------- case history ---------- */
+let HS='';
+function history(){
+  const items=[];
+  DB.violations.forEach(x=>items.push({d:x.date,s:x.student,c:'v',t:`Violation ${x.code} — ${x.category} (${x.level})`,n:x.description,st:x.status}));
+  DB.interventions.forEach(x=>items.push({d:x.start,s:x.student,c:'i',t:`Intervention ${x.code} — ${x.type}`,n:x.outcome,st:x.status}));
+  DB.counseling.forEach(x=>items.push({d:x.date,s:x.student,c:'c',t:`Counseling ${x.code} — ${x.format}`,n:x.summary,st:x.status}));
+  DB.meetings.forEach(x=>items.push({d:x.date,s:x.student,c:'c',t:`Meeting — ${x.type}`,n:x.notes,st:x.status}));
+  const rows=items.filter(x=>!HS||x.s===HS).sort((a,b)=>b.d.localeCompare(a.d));
+  $('#main').innerHTML=`<div class="card"><h2 style="margin:0">Student Case History & Disciplinary Timeline</h2><p class="sub">Chronological view of incidents, interventions and counseling.</p>
+  <div class="tools"><select style="flex:1" onchange="HS=this.value;history()"><option value="">All students</option>${DB.students.map(s=>`<option value="${s.id}" ${HS===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div></div>
+  <div class="card"><div class="tl">${rows.map(x=>`<div class="it ${x.c}"><b>${esc(x.t)}</b> ${stat(x.st)}<div class="sub">${fmt(x.d)} · ${esc(sn(x.s))}</div><div>${esc(x.n)}</div></div>`).join('')||'<div class="empty">No case records match.</div>'}</div></div>`;
+}
+
+/* ---------- reports ---------- */
+let RP={type:'heeadsss',student:''};
+function reportData(){
+  const f=a=>a.filter(x=>!RP.student||x.student===RP.student);
+  if(RP.type==='violations')return{h:['Case no.','Student','Date','Category','Level','Status'],r:f(DB.violations).map(x=>[x.code,sn(x.student),fmt(x.date),x.category,x.level,x.status])};
+  if(RP.type==='interventions')return{h:['Code','Student','Type','Start','Personnel','Status','Outcome'],r:f(DB.interventions).map(x=>[x.code,sn(x.student),x.type,fmt(x.start),x.personnel,x.status,x.outcome])};
+  if(RP.type==='counseling')return{h:['Code','Student','Format','Date','Counselor','Status'],r:f(DB.counseling).map(x=>[x.code,sn(x.student),x.format,fmt(x.date),x.counselor,x.status])};
+  if(RP.type==='meetings')return{h:['Student','Date','Time','Type','Status','Notes'],r:f(DB.meetings).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(x=>[sn(x.student),fmt(x.date),tfmt(x.time),x.type,x.status,x.notes])};
+  if(RP.type==='heeadsss'){const secs=[...new Set(DB.students.map(s=>s.grade+'|'+s.section))];
+    return{h:['Grade & Section','Adviser','Reg. M','Reg. F','Screened','Urgent','Extreme','High','Elevated'],r:secs.map(k=>{const[g,sec]=k.split('|');const st=DB.students.filter(s=>s.grade==g&&s.section===sec),hh=(DB.heeadsss||[]).filter(h=>h.grade==g&&h.section===sec);
+      return[g+' – '+sec,st[0].adviser||'',st.filter(s=>s.sex==='M').length,st.filter(s=>s.sex==='F').length,hh.length,hh.filter(h=>h.risk===RISKS[0]).length,hh.filter(h=>h.risk===RISKS[1]).length,hh.filter(h=>h.risk===RISKS[2]).length,hh.filter(h=>h.risk===RISKS[3]).length]})}}
+  return{h:['Control no.','Category','Risk','Date','Referral','Status'],r:f(DB.cpp).map(x=>[x.code,x.category,x.risk,fmt(x.date),x.referral,x.status])};
+}
+function reports(){
+  const d=reportData(), T={heeadsss:'HEEADSSS Monitoring Summary (per section)',meetings:'Meetings Schedule',violations:'Violations Registry',interventions:'Interventions Report',counseling:'Counseling Sessions Summary',cpp:'Child Protection Summary (identities omitted)'};
+  $('#main').innerHTML=`<div class="card ph noprint"><div><h2>Official Guidance Reports</h2><p>Filter school-wide or per-student reports.</p></div></div>
+  <div class="card noprint"><div class="row2"><div><label>Report</label><select onchange="RP.type=this.value;reports()">${Object.entries(T).map(([k,v])=>`<option value="${k}" ${RP.type===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label>Student</label><select onchange="RP.student=this.value;reports()"><option value="">All students</option>${DB.students.map(s=>`<option value="${s.id}" ${RP.student===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div></div></div>
+  <div class="card"><div style="text-align:center;margin-bottom:16px"><div class="sub">REPUBLIC OF THE PHILIPPINES · DEPARTMENT OF EDUCATION</div><h2 style="margin:4px 0">${esc(DB.settings.school.toUpperCase())}</h2><b>${T[RP.type]}</b><div class="sub">SY ${esc(DB.settings.sy)} · Generated ${new Date().toLocaleDateString('en-PH')}</div></div>
+  <table><thead><tr>${d.h.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${d.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td class="empty" colspan="${d.h.length}">No records.</td></tr>`}</tbody></table>
+  <div style="display:flex;justify-content:space-between;margin-top:50px"><div>_______________________<div class="sub">Guidance Counselor</div></div><div>_______________________<div class="sub">School Principal</div></div></div></div>`;
+}
+
+/* ---------- HEEADSSS ---------- */
+const HI=['Domestic Abuse','Elopement Ideation','Bullying','Suicidal Ideation','Smoking','Drinking','Drug Involvement','Romantic Relationships','Sexual Relationship','Teen Pregnancy / Fatherhood','Willing to seek help','"Gang" Involvement'];
+const RISKS=['SUICIDAL RISK - URGENT','EXTREME RISK - CAR','HIGH RISK','ELEVATED RISK','NO RISK INDICATED'];
+const RC={'SUICIDAL RISK - URGENT':'r','EXTREME RISK - CAR':'r','HIGH RISK':'a','ELEVATED RISK':'a','NO RISK INDICATED':'g'};
+const STEP={'SUICIDAL RISK - URGENT':'Do not leave learner alone if imminent danger is suspected; qualified safety assessment, guardian contact and emergency referral.','EXTREME RISK - CAR':'Urgent assessment; coordinated safeguarding and referral plan.','HIGH RISK':'Priority confidential interview; assess immediate safety and referral needs.','ELEVATED RISK':'Private interview and targeted intervention / monitoring.','NO RISK INDICATED':'Routine guidance and preventive support.'};
+let HQ={s:'',risk:'',section:''};
+function heeadsss(){
+  const H=DB.heeadsss||[], cnt=r=>H.filter(h=>h.risk===r).length;
+  const rows=H.filter(h=>(!HQ.risk||h.risk===HQ.risk)&&(!HQ.section||h.section===HQ.section)&&(!HQ.s||h.name.toLowerCase().includes(HQ.s.toLowerCase()))).sort((a,b)=>RISKS.indexOf(a.risk)-RISKS.indexOf(b.risk));
+  const secs=[...new Set(H.map(h=>h.section))].sort();
+  $('#main').innerHTML=`<div class="card"><div class="ph"><div><h2>HEEADSSS Rapid Assessment <span class="chip b">SY ${esc(DB.settings.sy)}</span></h2><p>Home, Education, Eating, Activities, Drugs, Sexuality, Suicide/Depression, Safety — confidential screening and risk triage.</p></div></div></div>
+  <div class="notice"><b>CONFIDENTIAL.</b> Screening flags are not diagnoses. All disclosures require individualized assessment. Follow school child-protection, confidentiality and emergency response procedures.</div>
+  <div class="stats">${[['Screened learners',H.length,''],...RISKS.map(r=>[r.replace(' - ',' – '),cnt(r),r])].map(s=>`<div class="stat" onclick="HQ.risk='${s[2]}';heeadsss()"><small>${s[0]}</small><b style="${s[2]&&RC[s[2]]==='r'?'color:var(--red)':''}">${s[1]}</b></div>`).join('')}</div>
+  <div class="card"><div class="tools" style="margin-top:0"><input placeholder="Search learner…" value="${esc(HQ.s)}" oninput="HQ.s=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{heeadsss();const i=document.querySelector('.tools input');i.focus();i.setSelectionRange(99,99)},250)">
+  <select onchange="HQ.risk=this.value;heeadsss()"><option value="">All risk levels</option>${RISKS.map(r=>`<option ${HQ.risk===r?'selected':''}>${r}</option>`).join('')}</select>
+  <select onchange="HQ.section=this.value;heeadsss()"><option value="">All sections</option>${secs.map(s=>`<option ${HQ.section===s?'selected':''}>${esc(s)}</option>`).join('')}</select><button class="btn sec" onclick="HQ={s:'',risk:'',section:''};heeadsss()">↻ Reset</button></div>
+  <table><thead><tr><th>Learner</th><th>Grade & Section</th><th>Positive items</th><th>Risk level</th><th>Recommended next step</th><th></th></tr></thead><tbody>
+  ${rows.slice(0,100).map(h=>{const pos=h.items.split('').map((v,i)=>v==='1'&&i!==10?HI[i]:null).filter(Boolean);return `<tr><td><b>${esc(h.name)}</b><div class="sub">${h.sex==='M'?'Male':'Female'}</div></td><td>${h.grade} – ${esc(h.section)}</td><td>${pos.length?pos.map(p=>chip(p,'')).join(' '):'<span class="sub">None</span>'}${h.items[10]==='1'?' '+chip('Willing to seek help','g'):''}</td><td>${chip(h.risk,RC[h.risk])}</td><td class="sub" style="max-width:260px">${STEP[h.risk]}</td><td><button class="btn sec sm" onclick="heeadsssAct('${h.id}')">Open</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No learners match.</td></tr>'}
+  </tbody></table><div class="sub" style="padding:12px 4px 0">Showing ${Math.min(100,rows.length)} of ${rows.length} learner(s)${rows.length>100?' — use filters to narrow down':''}</div></div>`;
+}
+/* ---------- violation tags ---------- */
+const HT=['Domestic Abuse','Elopement Ideation','Bullying','Suicidal Ideation','Smoking','Drinking','Drug Involvement','Romantic Relationships','Sexual Relationship','Teenage Pregnancy',null,'Gang Involvement'];
+const TAG_ORDER=['Bullying','Threats','Teenage Pregnancy','Suicidal Ideation','Domestic Abuse','Drug Involvement','Smoking','Drinking','Fighting','Gang Involvement','Elopement Ideation','Romantic Relationships','Sexual Relationship','Tardiness','Absenteeism','Cheating','Dress code','Property damage','Substance','Others'];
+let TG='',_tr=[];
+function tagEntries(){
+  const m={};TAG_ORDER.forEach(t=>m[t]=[]);
+  DB.violations.forEach(v=>{const t=m[v.category]?v.category:'Others';m[t].push({src:'Violation',student:v.student,date:v.date,ref:v.code,status:v.status,detail:v.level+(v.description?' — '+v.description:'')})});
+  (DB.heeadsss||[]).forEach(h=>h.items.split('').forEach((x,i)=>{const t=HT[i];if(x==='1'&&t)m[t].push({src:'HEEADSSS',hid:h.id,student:h.student,name:h.name,grade:h.grade,section:h.section,status:h.risk,detail:'Flagged in HEEADSSS rapid assessment'})}));
+  return m;
+}
+const tagTotal=()=>Object.values(tagEntries()).reduce((a,b)=>a+b.length,0);
+function tags(){
+  const m=tagEntries();
+  if(TG&&m[TG])return tagDetail(TG,m[TG]);
+  const list=TAG_ORDER.map(t=>[t,m[t].length]).sort((a,b)=>b[1]-a[1]||TAG_ORDER.indexOf(a[0])-TAG_ORDER.indexOf(b[0]));
+  $('#main').innerHTML=`<div class="card ph"><div><h2>Total Cases by Tag</h2><p>${tagTotal()} entries from violation records and HEEADSSS screening. Click a tag to see everyone under it.</p></div><button class="btn sec" onclick="go('violations')">Violation Records</button></div>
+  <div class="tagGrid">${list.map(([t,n])=>`<div class="tagbox ${n?'':'zero'}" onclick="TG='${t}';tags()"><b>${esc(t)}</b><span>${n}</span></div>`).join('')}</div>`;
+}
+function tagDetail(t,rows){
+  _tr=rows.slice().sort((a,b)=>String(a.student?sn(a.student):a.name).localeCompare(b.student?sn(b.student):b.name));
+  $('#main').innerHTML=`<div class="card ph"><div><h2>${esc(t)} <span class="chip r">${rows.length}</span></h2><p>Violation records and HEEADSSS flags under this tag.</p></div><button class="btn sec" onclick="TG='';tags()">‹ All tags</button></div>
+  <div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Learner</th><th>Grade & Section</th><th>Source</th><th>Details</th><th>Status</th><th></th></tr></thead><tbody>
+  ${_tr.slice(0,200).map((e,i)=>{const s=e.student?DB.students.find(x=>x.id===e.student):null;const nm=s?s.name:e.name,gs=s?`${s.grade} – ${esc(s.section)}`:`${e.grade} – ${esc(e.section)}`;
+    return `<tr><td><b>${esc(nm)}</b></td><td>${gs}</td><td>${chip(e.src,e.src==='Violation'?'r':'v')}${e.ref&&e.src==='Violation'?` <span class="sub">${esc(e.ref)}</span>`:''}${e.date?`<div class="sub">${fmt(e.date)}</div>`:''}</td><td class="sub">${esc(e.detail)}</td><td>${e.src==='HEEADSSS'?chip(e.status,RC[e.status]):stat(e.status)}</td><td><button class="btn sm" onclick="tagOpen(${i})">Profile</button></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Nobody is under this tag yet.</td></tr>'}
+  </tbody></table></div><div class="sub" style="padding:12px 4px 0">${rows.length>200?'Showing 200 of '+rows.length:rows.length+' entr'+(rows.length===1?'y':'ies')}</div></div>`;
+}
+function tagOpen(i){const e=_tr[i];if(e.student)return profile(e.student);const h=DB.heeadsss.find(x=>x.id===e.hid);if(h)profile(ensureStudent(h))}
+
+/* ---------- audit ---------- */
+function audit(){
+  $('#main').innerHTML=`<div class="card"><h2 style="margin:0">Audit Log</h2><p class="sub">Logins, changes and imports on this device.</p><table><thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead><tbody>${DB.audit.map(a=>`<tr><td>${esc(a.t)}</td><td>${chip(a.a,'b')}</td><td>${esc(a.d)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No activity yet.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---------- student profile & meetings ---------- */
+const MT=['Counseling session','Parent conference','Follow-up','Adviser consultation','Other'];
+const tfmt=t=>{if(!t)return '';const [h,m]=t.split(':');const H=+h;return (H%12||12)+':'+m+(H<12?' AM':' PM')};
+const closeModal=()=>{$('#modal').innerHTML=''};
+function ensureStudent(h){
+  if(h.student&&DB.students.some(s=>s.id===h.student))return h.student;
+  const adv=(DB.students.find(s=>s.grade==h.grade&&h.section&&String(s.section).includes(h.section))||{}).adviser||'';
+  const s={id:'s'+Date.now().toString(36),lrn:'',name:h.name,sex:h.sex,grade:h.grade,section:h.section,adviser:adv,guardian:'',contact:'',status:'Monitoring'};
+  DB.students.push(s);sortStudents(DB.students);h.student=s.id;save();return s.id;
+}
+function profile(id){
+  const s=DB.students.find(x=>x.id===id);if(!s)return;
+  const h=(DB.heeadsss||[]).find(x=>x.student===id);
+  const ms=DB.meetings.filter(m=>m.student===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const n=k=>DB[k].filter(x=>x.student===id).length;
+  const pos=h?h.items.split('').map((v,i)=>v==='1'&&i!==10?HI[i]:null).filter(Boolean):[];
+  $('#modal').innerHTML=`<div class="modal"><div class="mbox" style="max-width:700px">
+  <div class="ph"><div><h3 style="font-size:20px">${esc(s.name)}</h3><div class="sub">${s.sex==='M'?'Male':s.sex==='F'?'Female':''} · Grade ${s.grade} – ${esc(s.section)} · Adviser: ${esc(s.adviser||'—')}</div></div>${stat(s.status)}</div>
+  <div class="row2" style="margin-top:14px"><div class="ev"><div><div class="sub">LRN</div><b>${esc(s.lrn)||'—'}</b></div></div><div class="ev"><div><div class="sub">Parent / contact</div><b>${esc(s.guardian)||'—'}</b> <span class="sub">${esc(s.contact)}</span></div></div></div>
+  <div class="stats" style="margin:12px 0 0;grid-template-columns:repeat(4,1fr)">${[['Violations','violations'],['Interventions','interventions'],['Counseling','counseling'],['CPP','cpp']].map(([l,k])=>`<div class="stat" style="cursor:default;padding:10px"><small>${l}</small><b style="font-size:22px;margin-top:4px">${n(k)}</b></div>`).join('')}</div>
+  ${h?`<h4 style="margin:16px 0 6px">HEEADSSS screening</h4><div>${chip(h.risk,RC[h.risk])} ${pos.map(p=>chip(p,'')).join(' ')}${h.items[10]==='1'?' '+chip('Willing to seek help','g'):''}</div><p class="sub" style="margin:6px 0 0">${STEP[h.risk]}</p>`:''}
+  <div class="ph" style="margin-top:16px"><h4 style="margin:0">Meetings (${ms.length})</h4><button class="btn" onclick="meetingForm('${id}','',null,1)">＋ Schedule meeting</button></div>
+  ${ms.map(m=>`<div class="ev" style="cursor:pointer" onclick="meetingView('${m.id}',1)">${stat(m.status)}<div><b>${fmt(m.date)} · ${tfmt(m.time)}</b><div class="sub">${esc(m.type)}${m.notes?' — '+esc(m.notes):''}</div></div></div>`).join('')||'<div class="empty" style="padding:14px">No meetings yet.</div>'}
+  <div class="mfoot" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" onclick="form('students','${id}')">✎ Edit profile</button><button class="btn sec" onclick="form('students')">＋ New student</button><button class="btn red" onclick="closeModal();deleteStudent('${id}')">Delete profile</button></div><button class="btn sec" onclick="closeModal()">Close</button></div></div></div>`;
+}
+function meetingForm(sid,date,id,back){
+  const m=id?DB.meetings.find(x=>x.id===id):{student:sid||'',date:date||today(),time:'09:00',type:MT[0],notes:''};
+  const stu=m.student?DB.students.find(s=>s.id===m.student):null;
+  const who=stu?`<input value="${esc(stu.name)} · G${stu.grade}-${esc(stu.section)}" disabled><input type="hidden" name="student" value="${stu.id}">`
+    :`<input name="sq" list="sl" placeholder="Type a learner's name…" required autocomplete="off"><datalist id="sl">${DB.students.map(s=>`<option value="${esc(s.name)} · G${s.grade}-${esc(s.section)}">`).join('')}</datalist>`;
+  $('#modal').innerHTML=`<div class="modal"><form class="mbox" onsubmit="saveMeeting(event,'${id||''}',${back?1:0})"><h3>${id?'Edit':'Schedule'} meeting</h3><div class="sub">It will appear on the Guidance Calendar.</div>
+  <label>Learner *</label>${who}
+  <div class="row2"><div><label>Date *</label><input type="date" name="date" value="${esc(m.date)}" required></div><div><label>Time *</label><input type="time" name="time" value="${esc(m.time)}" required></div></div>
+  <label>Type</label><select name="type">${MT.map(t=>`<option ${t===m.type?'selected':''}>${t}</option>`).join('')}</select>
+  <label>Notes / venue</label><textarea name="notes" rows="3">${esc(m.notes)}</textarea>
+  <div class="mfoot"><button type="button" class="btn sec" onclick="${back&&m.student?`profile('${m.student}')`:'closeModal()'}">Cancel</button><button class="btn">Save to calendar</button></div></form></div>`;
+}
+function saveMeeting(e,id,back){
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));let sid=f.student;
+  if(!sid){const s=DB.students.find(x=>`${x.name} · G${x.grade}-${x.section}`===f.sq);if(!s){toast('Pick a learner from the list');return}sid=s.id}
+  if(id){Object.assign(DB.meetings.find(x=>x.id===id),{student:sid,date:f.date,time:f.time,type:f.type,notes:f.notes});log('Updated','Meeting '+fmt(f.date))}
+  else{DB.meetings.push({id:'m'+Date.now().toString(36),student:sid,date:f.date,time:f.time,type:f.type,notes:f.notes,status:'Scheduled'});log('Scheduled','Meeting '+fmt(f.date)+' '+tfmt(f.time))}
+  save();toast('Meeting saved: '+fmt(f.date)+' '+tfmt(f.time));render();if(back)profile(sid);else closeModal();
+}
+function meetingView(id,back){
+  const m=DB.meetings.find(x=>x.id===id);if(!m)return;
+  $('#modal').innerHTML=`<div class="modal"><div class="mbox"><h3>${esc(m.type)}</h3><div class="sub">${stat(m.status)}</div>
+  <p><b style="cursor:pointer;color:var(--blue)" onclick="profile('${m.student}')">${esc(sn(m.student))}</b><br>${fmt(m.date)} · ${tfmt(m.time)}</p><p>${esc(m.notes)||'<span class="sub">No notes.</span>'}</p>
+  <div class="mfoot"><button class="btn sec" onclick="${back?`profile('${m.student}')`:'closeModal()'}">Close</button><button class="btn sec" onclick="meetingForm('','',  '${id}',${back?1:0})">Edit</button>${m.status==='Scheduled'?`<button class="btn sec" onclick="meetingSet('${id}','Cancelled',${back?1:0})">Cancel meeting</button><button class="btn" onclick="meetingSet('${id}','Completed',${back?1:0})">Mark completed</button>`:`<button class="btn sec" onclick="meetingSet('${id}','Scheduled',${back?1:0})">Reopen</button>`}<button class="btn red" onclick="meetingDel('${id}',${back?1:0})">Delete</button></div></div></div>`;
+}
+function meetingSet(id,st,back){const m=DB.meetings.find(x=>x.id===id);m.status=st;log('Meeting',st+' · '+fmt(m.date));save();render();back?profile(m.student):closeModal()}
+function meetingDel(id,back){const m=DB.meetings.find(x=>x.id===id);ask('Delete this meeting?',()=>{DB.meetings=DB.meetings.filter(x=>x.id!==id);log('Deleted','Meeting '+fmt(m.date));save();render();back?profile(m.student):closeModal()})}
+function heeadsssAct(id){const h=DB.heeadsss.find(x=>x.id===id);
+  $('#modal').innerHTML=`<div class="modal"><div class="mbox"><h3>${esc(h.name)}</h3><div class="sub">${chip(h.risk,RC[h.risk])}</div><p>${STEP[h.risk]}</p><div class="mfoot"><button class="btn sec" onclick="closeModal()">Close</button><button class="btn sec" id="hp">Open profile</button><button class="btn vio" id="hm">Schedule meeting</button></div></div></div>`;
+  $('#hp').onclick=()=>profile(ensureStudent(h));$('#hm').onclick=()=>meetingForm(ensureStudent(h),'',null,1);
+}
+
+/* ---------- files & import ---------- */
+let UP=null;
+const isTrue=v=>v===true||/^(true|yes|y|1|x|✓)$/i.test(String(v).trim());
+const riskOf=it=>{const cnt=it.filter((v,i)=>v&&i!==10).length;if(it[3])return RISKS[0];if(cnt>=8)return RISKS[1];if((it[0]||it[1]||it[2])&&it[6])return RISKS[2];return cnt>0?RISKS[3]:RISKS[4]};
+function parseClassList(rows){
+  const out=[];let cur=null;
+  const flush=()=>{if(!cur)return;for(const k of ['M','F'])cur[k].forEach(n=>out.push({name:n,sex:k,grade:cur.grade,section:cur.section,adviser:cur.adviser}));cur=null};
+  for(let i=0;i<rows.length;i++){const r=rows[i],a=clean(r[0]),b=clean(r[1]);
+    const m=a.match(/^GRADE\s*(\d+)\s*-\s*(.+)$/i);
+    if(m){flush();cur={grade:+m[1],section:clean(m[2]).toUpperCase(),M:[],F:[],adviser:''};continue}
+    if(!cur)continue;
+    if(/^CLASS ADVISER/i.test(a)||/^(MALE|FEMALE)/i.test(a)||/^(MALE|FEMALE)/i.test(b))continue;
+    const nx=rows[i+1]?clean(rows[i+1][0]):'';
+    if(a&&!b&&/^CLASS ADVISER/i.test(nx)){cur.adviser=a;continue}
+    if(a)cur.M.push(a);if(b)cur.F.push(b);
+  }
+  flush();return out;
+}
+function parseHeeadsss(rows){
+  let hi=-1,cols=null;
+  for(let i=0;i<Math.min(rows.length,20)&&hi<0;i++){const items={};let nameC=-1,sexC=-1,gradeC=-1,secC=-1;
+    rows[i].forEach((c,j)=>{const t=clean(c);const m=t.match(/^HEEADS+_?(\d+)$/i);
+      if(m)items[+m[1]]=j;else if(/LEARNER|^NAME/i.test(t)&&nameC<0)nameC=j;else if(/^(GENDER|SEX)/i.test(t))sexC=j;else if(/^GRADE/i.test(t))gradeC=j;else if(/^SECTION/i.test(t))secC=j});
+    if(Object.keys(items).length>=8&&nameC>=0){hi=i;cols={items,nameC,sexC,gradeC,secC}}}
+  if(hi<0)return null;
+  const out=[];
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i],name=clean(r[cols.nameC]);if(!name)continue;
+    const vals=[];for(let k=1;k<=12;k++)vals.push(cols.items[k]!=null?isTrue(r[cols.items[k]]):false);
+    out.push({name,sex:cols.sexC>=0?clean(r[cols.sexC]).charAt(0).toUpperCase():'',grade:parseInt(String(r[cols.gradeC]).replace(/\D/g,''))||7,section:cols.secC>=0?clean(r[cols.secC]).toUpperCase():'',items:vals.map(v=>v?1:0).join(''),risk:riskOf(vals)});
+  }
+  return out;
+}
+function parseRoster(rows){
+  for(let i=0;i<Math.min(rows.length,15);i++){const c={};
+    rows[i].forEach((x,j)=>{const t=clean(x).toUpperCase();
+      if(c.name==null&&/^(LEARNER|STUDENT|FULL ?NAME|NAME)/.test(t))c.name=j;
+      else if(c.last==null&&/^(LAST ?NAME|SURNAME)/.test(t))c.last=j;
+      else if(c.first==null&&/^(FIRST ?NAME|GIVEN)/.test(t))c.first=j;
+      else if(c.mid==null&&/^MIDDLE/.test(t))c.mid=j;
+      else if(c.sex==null&&/^(SEX|GENDER)/.test(t))c.sex=j;
+      else if(c.grade==null&&/^(GRADE|YEAR)/.test(t))c.grade=j;
+      else if(c.section==null&&/^SECTION/.test(t))c.section=j;
+      else if(c.lrn==null&&/^LRN/.test(t))c.lrn=j;
+      else if(c.adviser==null&&/ADVISER/.test(t))c.adviser=j});
+    if(c.name==null&&c.last==null)continue;
+    const out=[];
+    for(let k=i+1;k<rows.length;k++){const r=rows[k];
+      const name=c.name!=null?clean(r[c.name]):clean(`${clean(r[c.last])}, ${c.first!=null?clean(r[c.first]):''} ${c.mid!=null?clean(r[c.mid]):''}`).replace(/^,\s*/,'');
+      if(!name||name===',')continue;
+      out.push({name,sex:c.sex!=null?clean(r[c.sex]).charAt(0).toUpperCase():'',grade:c.grade!=null?(parseInt(String(r[c.grade]).replace(/\D/g,''))||0):0,section:c.section!=null?clean(r[c.section]).toUpperCase():'',lrn:c.lrn!=null?clean(r[c.lrn]):'',adviser:c.adviser!=null?clean(r[c.adviser]):''});
+    }
+    return out;
+  }
+  return null;
+}
+const pad2=n=>String(n).padStart(2,'0');
+function toYmd(v){
+  if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+12*36e5);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())}
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())}
+  const s=clean(v);if(!s)return '';if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+  const d=new Date(s);return isNaN(d)?'':ymd(d);
+}
+function toHm(v){
+  if(typeof v==='number'&&v>=0&&v<1){const m=Math.round(v*1440);return pad2(Math.floor(m/60))+':'+pad2(m%60)}
+  const m=clean(v).match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(!m)return '09:00';
+  let h=+m[1];if(m[3]){const p=m[3].toUpperCase();if(p==='PM'&&h<12)h+=12;if(p==='AM'&&h===12)h=0}
+  return pad2(h)+':'+m[2];
+}
+function parseEvents(rows){
+  for(let i=0;i<Math.min(rows.length,15);i++){const c={};
+    rows[i].forEach((x,j)=>{const t=clean(x).toUpperCase();
+      if(c.name==null&&/^(LEARNER|STUDENT|FULL ?NAME|NAME)/.test(t))c.name=j;
+      else if(c.date==null&&/DATE/.test(t)&&!/BIRTH/.test(t))c.date=j;
+      else if(c.time==null&&/^TIME/.test(t))c.time=j;
+      else if(c.cat==null&&/VIOLATION|OFFENSE|CATEGORY|INCIDENT|CASE TYPE|MEETING TYPE|^TYPE|PURPOSE/.test(t))c.cat=j;
+      else if(c.level==null&&/LEVEL|SEVERITY/.test(t))c.level=j;
+      else if(c.status==null&&/STATUS/.test(t))c.status=j;
+      else if(c.notes==null&&/NOTE|REMARK|DESCRIPTION|DETAIL/.test(t))c.notes=j;
+      else if(c.grade==null&&/^GRADE/.test(t))c.grade=j;
+      else if(c.section==null&&/^SECTION/.test(t))c.section=j});
+    if(c.name==null||c.date==null||(c.cat==null&&c.time==null))continue;
+    const hdr=rows[i].map(x=>clean(x).toUpperCase()).join(' ');
+    const isMeet=c.time!=null||/MEETING|APPOINT|SCHEDULE|SESSION|COUNSELING/.test(hdr);
+    const out=[];
+    for(let k=i+1;k<rows.length;k++){const r=rows[k],name=clean(r[c.name]),date=toYmd(r[c.date]);if(!name||!date)continue;
+      const raw=c.cat!=null?clean(r[c.cat]):'',notes=c.notes!=null?clean(r[c.notes]):'';
+      const base={name,date,grade:c.grade!=null?(parseInt(String(r[c.grade]).replace(/\D/g,''))||0):0,section:c.section!=null?clean(r[c.section]).toUpperCase():''};
+      if(isMeet){const ty=MT.find(x=>x.toLowerCase()===raw.toLowerCase());out.push({...base,time:toHm(c.time!=null?r[c.time]:''),type:ty||(raw?'Other':MT[0]),notes:notes||(ty?'':raw)})}
+      else{const lv=c.level!=null?clean(r[c.level]).toLowerCase():'',st=c.status!=null?clean(r[c.status]).toLowerCase():'';
+        out.push({...base,notes,category:TAG_ORDER.find(t=>raw.toLowerCase().includes(t.toLowerCase()))||'Others',level:/grave|serious/.test(lv)?'Grave':/major/.test(lv)?'Major':'Minor',status:/closed|resolved|done|complete/.test(st)?'Closed':/ongoing|progress/.test(st)?'Ongoing':'Pending'})}
+    }
+    return{kind:isMeet?'Meeting schedule':'Violation / case records',key:isMeet?'meetings':'cases',rows:out};
+  }
+  return null;
+}
+function analyze(rows){
+  if(rows.some(r=>/^GRADE\s*\d+\s*-/i.test(clean(r[0]))))return{kind:'Class list',students:parseClassList(rows)};
+  const h=parseHeeadsss(rows);if(h)return{kind:'HEEADSSS screening',heeadsss:h};
+  const ev=parseEvents(rows);if(ev&&ev.rows.length)return{kind:ev.kind,[ev.key]:ev.rows};
+  const s=parseRoster(rows);if(s&&s.length)return{kind:'Student roster',students:s};
+  return null;
+}
+async function onFiles(list){
+  list=[...list];const js=list.filter(f=>/.json$/i.test(f.name));if(js.length){restoreFile(js[0]);list=list.filter(f=>!/.json$/i.test(f.name));if(!list.length)return}
+  if(typeof XLSX==='undefined'){toast('The spreadsheet reader did not load. Check your internet connection and refresh.');return}
+  const plan={students:[],heeadsss:[],cases:[],meetings:[],files:[]};
+  for(const f of list){const info={name:f.name,size:f.size,sheets:[]};
+    try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+      for(const sh of wb.SheetNames){const a=analyze(XLSX.utils.sheet_to_json(wb.Sheets[sh],{header:1,defval:''}));
+        if(!a){info.sheets.push({sheet:sh,kind:'Not recognized',n:0});continue}
+        if(a.students){plan.students.push(...a.students);info.sheets.push({sheet:sh,kind:a.kind,n:a.students.length})}
+        if(a.heeadsss){plan.heeadsss.push(...a.heeadsss);info.sheets.push({sheet:sh,kind:a.kind,n:a.heeadsss.length})}
+        if(a.cases){plan.cases.push(...a.cases);info.sheets.push({sheet:sh,kind:a.kind,n:a.cases.length})}
+        if(a.meetings){plan.meetings.push(...a.meetings);info.sheets.push({sheet:sh,kind:a.kind,n:a.meetings.length})}}
+    }catch(err){info.sheets.push({sheet:'',kind:'Could not read this file',n:0})}
+    plan.files.push(info);
+  }
+  UP=plan;filesPage();
+}
+function mergeImport(plan){
+  const S=DB.students.map(s=>({...s})),H=(DB.heeadsss||[]).map(h=>({...h}));
+  const key=s=>toks(s.name).sort().join('|')+'|'+s.grade;
+  const idx=new Map(S.map(s=>[key(s),s]));
+  const V=DB.violations.slice(),MT2=DB.meetings.slice();
+  const st={newStudents:0,dupStudents:0,newScreen:0,updScreen:0,linked:0,newCases:0,newMeetings:0};let n=0;const nid=()=>'s'+Date.now().toString(36)+(n++);
+  for(const p of plan.students){const k=key(p);
+    if(idx.has(k)){const e=idx.get(k);if(!e.adviser&&p.adviser)e.adviser=p.adviser;if(!e.lrn&&p.lrn)e.lrn=p.lrn;st.dupStudents++;continue}
+    const s={id:nid(),lrn:p.lrn||'',name:p.name,sex:p.sex||'',grade:p.grade,section:p.section||'',adviser:p.adviser||'',guardian:'',contact:'',status:'Active'};S.push(s);idx.set(k,s);st.newStudents++;}
+  for(const p of plan.heeadsss){
+    let s=idx.get(key(p));
+    if(!s){const t=toks(p.name);const c=S.filter(x=>x.grade==p.grade&&t.length>=2&&t.every(w=>toks(x.name).includes(w)));if(c.length===1)s=c[0]}
+    if(!s){s={id:nid(),lrn:'',name:p.name,sex:p.sex,grade:p.grade,section:p.section,adviser:((S.find(x=>x.grade==p.grade&&p.section&&String(x.section).includes(p.section))||{}).adviser)||'',guardian:'',contact:'',status:'Active'};S.push(s);idx.set(key(s),s);st.newStudents++}
+    else st.linked++;
+    if(p.risk!==RISKS[4])s.status='Monitoring';
+    const rec={id:'h'+Date.now().toString(36)+(n++),student:s.id,name:s.name,sex:s.sex||p.sex,grade:s.grade,section:s.section||p.section,items:p.items,risk:p.risk};
+    const ei=H.findIndex(h=>h.student===s.id);if(ei>=0){rec.id=H[ei].id;H[ei]=rec;st.updScreen++}else{H.push(rec);st.newScreen++}
+  }
+  const findStu=p=>{let s=p.grade?idx.get(key(p)):null;if(s)return s;const tk=toks(p.name);if(!tk.length)return null;const c=S.filter(x=>(!p.grade||x.grade==p.grade)&&tk.every(w=>toks(x.name).includes(w)));return c.length===1?c[0]:null};
+  const mk=p=>{let s=findStu(p);if(!s){s={id:nid(),lrn:'',name:p.name,sex:'',grade:p.grade||0,section:p.section||'',adviser:'',guardian:'',contact:'',status:'Active'};S.push(s);idx.set(key(s),s);st.newStudents++}return s};
+  for(const p of plan.cases||[]){const s=mk(p);if(V.some(v=>v.student===s.id&&v.date===p.date&&v.category===p.category))continue;V.push({id:'v'+Date.now().toString(36)+(n++),code:nextCode(V,'VC'),student:s.id,date:p.date,category:p.category,level:p.level,description:p.notes||'',status:p.status});st.newCases++}
+  for(const p of plan.meetings||[]){const s=mk(p);if(MT2.some(m=>m.student===s.id&&m.date===p.date&&m.time===p.time))continue;MT2.push({id:'m'+Date.now().toString(36)+(n++),student:s.id,date:p.date,time:p.time,type:p.type,notes:p.notes||'',status:p.date<today()?'Completed':'Scheduled'});st.newMeetings++}
+  sortStudents(S);H.sort((a,b)=>RISKS.indexOf(a.risk)-RISKS.indexOf(b.risk)||String(a.name).localeCompare(b.name));
+  return{S,H,V,M:MT2,st};
+}
+function downloadBackup(){
+  const blob=new Blob([JSON.stringify({app:'gms',version:3,exported:new Date().toISOString(),data:DB})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='guidance-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  log('Backup','Downloaded '+a.download);save();toast('Backup downloaded');
+}
+async function restoreFile(f){
+  if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){toast('That file is not a valid backup.');return}
+  const d=j&&j.data;if(!j||j.app!=='gms'||!d||!Array.isArray(d.students)){toast('That file is not a backup from this system.');return}
+  askStrong('Restore the backup from '+(j.exported||'').slice(0,10)+'? It has '+d.students.length+' students and '+(d.meetings||[]).length+' meetings. This replaces everything currently in the system.',false,()=>{
+    DB=Object.assign({settings:DB.settings,heeadsss:[],violations:[],interventions:[],counseling:[],cpp:[],meetings:[],files:[],audit:[]},d);DB.v=3;
+    log('Restore','Backup '+f.name);save();UP=null;render();toast('Backup restored');
+  },'Yes, restore','Restore this backup?');
+}
+function applyImport(){
+  const r=mergeImport(UP);DB.students=r.S;DB.heeadsss=r.H;DB.violations=r.V;DB.meetings=r.M;
+  UP.files.forEach(f=>DB.files.unshift({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:f.name,size:f.size,date:new Date().toLocaleString('en-PH'),summary:f.sheets.map(s=>s.kind+(s.n?' ('+s.n+')':'')).join(', ')}));
+  log('Import',UP.files.map(f=>f.name).join(', '));save();toast(`Added ${r.st.newStudents} learners, ${r.st.newScreen+r.st.updScreen} screenings, ${r.st.newCases} cases, ${r.st.newMeetings} meetings`);UP=null;filesPage();
+}
+function filesPage(){
+  const kb=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+  let prev='';
+  if(UP){const r=mergeImport(UP);const useful=UP.students.length+UP.heeadsss.length+UP.cases.length+UP.meetings.length>0;
+    prev=`<div class="card"><h3 style="margin-top:0">Ready to compile</h3>${UP.files.map(f=>`<div class="ev"><div><b>${esc(f.name)}</b> <span class="sub">${kb(f.size)}</span>${f.sheets.map(s=>`<div class="sub">${esc(s.sheet||'—')}: ${chip(s.kind,s.n?'g':'r')} ${s.n?s.n+' rows':''}</div>`).join('')}</div></div>`).join('')}
+    ${useful?`<p><b>${r.st.newStudents}</b> new learners · <b>${r.st.dupStudents}</b> already in the system (skipped) · <b>${r.st.newScreen}</b> new HEEADSSS records · <b>${r.st.updScreen}</b> updated · <b>${r.st.newCases}</b> new cases · <b>${r.st.newMeetings}</b> new meetings</p><p class="sub">Learners are sorted by grade, section and name. HEEADSSS results feed the screening page and Total Cases, cases feed Violation Records and Total Cases, and meetings are plotted on the Guidance Calendar.</p>
+    <button class="btn" onclick="applyImport()">Add to system</button> `:'<p class="sub">Nothing usable was found. Supported: class lists (GRADE 7- SECTION blocks), HEEADSSS sheets, student rosters, violation/case records (name, date, violation) and meeting schedules (name, date, time).</p>'}<button class="btn sec" onclick="UP=null;filesPage()">Discard</button></div>`}
+  const g={};DB.students.forEach(s=>{const k=s.grade+'|'+s.section;(g[k]=g[k]||{grade:s.grade,section:s.section,adviser:s.adviser,M:0,F:0,scr:0,flag:0})[s.sex==='M'?'M':'F']++;});
+  (DB.heeadsss||[]).forEach(h=>{const x=g[h.grade+'|'+h.section];if(x){x.scr++;if(h.risk!==RISKS[4])x.flag++}});
+  const rows=Object.values(g).sort((a,b)=>a.grade-b.grade||a.section.localeCompare(b.section));
+  $('#main').innerHTML=`<div class="card ph"><div><h2>Files & Import</h2><p>Upload class lists, HEEADSSS sheets or student rosters. The system reads them, removes duplicates and sorts everything.</p></div></div>
+  <div class="card"><label class="drop" id="dz" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');onFiles(event.dataTransfer.files)"><b>Click to choose files</b> or drop them here<div class="sub">Excel (.xlsx, .xls) or CSV · files are read on this device and not uploaded anywhere</div><input type="file" id="fi" multiple accept=".xlsx,.xls,.csv,.json" hidden onchange="onFiles(this.files)"></label></div>
+  <div class="card"><div class="ph"><div><h3 style="margin:0">Backup & Restore</h3><p class="sub" style="margin:4px 0 0">Download everything in the system as a .json file. Upload it later (here or in the box above) to bring it all back. The file is not encrypted, so keep it somewhere safe.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="downloadBackup()">⬇ Download backup</button><button class="btn sec" onclick="$('#rb').click()">⬆ Restore from backup</button><input type="file" id="rb" accept=".json,application/json" hidden onchange="restoreFile(this.files[0]);this.value=''"></div></div></div>
+  ${prev}
+  <div class="card"><h3 style="margin-top:0">Compiled Roster (${DB.students.length} learners · ${rows.length} sections)</h3><div style="overflow-x:auto"><table><thead><tr><th>Grade & Section</th><th>Adviser</th><th>Male</th><th>Female</th><th>Total</th><th>Screened</th><th>Flagged</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${x.grade} – ${esc(x.section)}</b></td><td>${esc(x.adviser||'—')}</td><td>${x.M}</td><td>${x.F}</td><td><b>${x.M+x.F}</b></td><td>${x.scr||'—'}</td><td>${x.flag||'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No learners yet. Upload a file above.</td></tr>'}</tbody></table></div></div>
+  <div class="card"><h3 style="margin-top:0">Uploaded Files</h3><table><thead><tr><th>File</th><th>Date</th><th>Imported as</th></tr></thead><tbody>${DB.files.map(f=>`<tr><td>${esc(f.name)}<div class="sub">${kb(f.size)}</div></td><td>${esc(f.date)}</td><td>${esc(f.summary)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No files uploaded yet.</td></tr>'}</tbody></table></div>`;
+  $('#dz').onclick=e=>{if(e.target.id!=='fi')$('#fi').click()};
+}
+
+/* ---------- settings ---------- */
+function settings(){
+  $('#main').innerHTML=`<div class="card"><h2 style="margin:0">Settings</h2><p class="sub">Customize the system for your school.</p><form onsubmit="saveSettings(event)" style="max-width:480px"><label>School name</label><input name="school" value="${esc(DB.settings.school)}"><label>School year</label><input name="sy" value="${esc(DB.settings.sy)}"><div style="margin-top:18px"><button class="btn">Save settings</button> <button type="button" class="btn sec" onclick="resetData()">Restore original data</button></div></form></div>`;
+}
+function saveSettings(e){e.preventDefault();Object.assign(DB.settings,Object.fromEntries(new FormData(e.target)));log('Updated','Settings');save();toast('Saved ✓');document.querySelectorAll('.sn').forEach(x=>x.textContent=DB.settings.school);render()}
+function resetData(){ask('Restore the original data? Meetings, cases and uploaded files on this device will be removed.',()=>{DB=seedFrom(ORIG);save();log('Reset','Original data restored');render()})}
+
+/* ---------- auth ---------- */
+let busy=false;
+$('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;const pw=$('#lp').value;if(!pw)return;
+  busy=true;$('#lb').textContent='Checking…';$('#le').textContent='';
+  try{const d=await unlock(pw);try{sessionStorage.setItem(SES,pw)}catch(_){}begin(d)}catch(_){$('#le').textContent='Incorrect password.'}
+  busy=false;$('#lb').textContent='Enter'};
+function begin(d){
+  ORIG=d;let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+  DB=(s&&s.v===3&&s.students)?s:seedFrom(d);DB.meetings=DB.meetings||[];DB.files=DB.files||[];
+  ME={name:'Guidance Office'};$('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+  document.querySelectorAll('.sn').forEach(e=>e.textContent=DB.settings.school);log('Login','');route='dashboard';render();
+}
+function logout(){log('Logout','');try{sessionStorage.removeItem(SES)}catch(_){}DB=null;ME=null;$('#app').classList.add('hidden');$('#login').classList.remove('hidden');$('#lp').value='';$('#le').textContent=''}
+(async()=>{try{const pw=sessionStorage.getItem(SES);if(pw)begin(await unlock(pw))}catch(_){}})();
+</script>
+</body>
+</html>
