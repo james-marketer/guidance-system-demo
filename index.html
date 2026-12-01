@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guidance Management System</title>
 <style>
@@ -128,7 +129,7 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const fmt=s=>s?new Date(s+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
 const KEY='gms_v4', SES='gms_session';
 try{localStorage.removeItem('gms_v3');localStorage.removeItem('gms_proto_v2');localStorage.removeItem('gms_proto_v1')}catch(_){}
-const ENC=/*__ENC__*/{"s":"7cztFxg3PUbCHVr/qwY64g==","i":"azQ8RvbMnBWWMm+n","n":600000,"d":"DbRyETawRauZ0cAHQf/I6fidXe8QcqkOPKbQt0GbhZT4LxpU3GOIx2JMNFpS/R1xSvfvvwgae6tHqP1GrIBJIbWrfwnbA72npW3aGip+p8nIMEJcq1J6gKP7oxwhUiYCKTCFNIfeK51VAcg7Tg=="};
+const ENC=/*__ENC__*/{"s":"Zoj3H+PEEVeD/f/T/OOwmA==","i":"uDKoFa3NMNc/g2Rm","n":600000,"d":"WOW8usAN+e9sMHHvmhgD3j9hmYZP2q5quLewUPZGNq+4udom8DZri+00pI6XHZemqIn2hQgyKkCtfDjYP8pzxAadShgyu2A3wRocBkZu5B73ZhCOnTcjW9Wz9g6OJrtTwHxYsZC1/1Awfju4Ng=="};
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
 const toks=n=>clean(n).toUpperCase().replace(/[.,]/g,' ').split(' ').filter(t=>t.length>2);
 const sortStudents=a=>a.sort((x,y)=>(x.grade-y.grade)||String(x.section).localeCompare(y.section)||String(x.name).localeCompare(y.name));
@@ -628,10 +629,10 @@ function filesPage(){
 
 /* ---------- settings ---------- */
 function settings(){
-  $('#main').innerHTML=`<div class="card"><h2 style="margin:0">Settings</h2><p class="sub">Customize the system for your school.</p><form onsubmit="saveSettings(event)" style="max-width:480px"><label>School name</label><input name="school" value="${esc(DB.settings.school)}"><label>School year</label><input name="sy" value="${esc(DB.settings.sy)}"><div style="margin-top:18px"><button class="btn">Save settings</button> <button type="button" class="btn sec" onclick="resetData()">Restore original data</button></div></form></div>`;
+  $('#main').innerHTML=`<div class="card"><h2 style="margin:0">Settings</h2><p class="sub">Customize the system for your school.</p><form onsubmit="saveSettings(event)" style="max-width:480px"><label>School name</label><input name="school" value="${esc(DB.settings.school)}"><label>School year</label><input name="sy" value="${esc(DB.settings.sy)}"><div style="margin-top:18px"><button class="btn">Save settings</button> <button type="button" class="btn sec" onclick="resetData()">Erase all data on this device</button></div></form></div>`;
 }
 function saveSettings(e){e.preventDefault();Object.assign(DB.settings,Object.fromEntries(new FormData(e.target)));log('Updated','Settings');save();toast('Saved ✓');document.querySelectorAll('.sn').forEach(x=>x.textContent=DB.settings.school);render()}
-function resetData(){ask('Restore the original data? Meetings, cases and uploaded files on this device will be removed.',()=>{DB=seedFrom(ORIG);save();log('Reset','Original data restored');render()})}
+function resetData(){ask('Erase ALL data on this device? Students, screening records, cases, meetings and uploaded files will be removed. Download a backup first if you may need it.',()=>{DB=seedFrom({students:[],heeadsss:[],settings:DB.settings});save();log('Erase','All data erased');route='dashboard';render();toast('All data erased')})}
 
 /* ---------- auth ---------- */
 let busy=false;
