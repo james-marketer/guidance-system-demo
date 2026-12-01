@@ -92,6 +92,16 @@ tr:hover td{background:#fafbff}
 .tagbox:hover{background:var(--navy2)}.tagbox b{font-size:15px;letter-spacing:.8px;text-transform:uppercase}.tagbox span{font-size:34px;font-weight:700}.tagbox.zero{opacity:.55}
 .selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff4f6;border:1px solid #f3b8c8;border-radius:10px;padding:10px 14px;margin:12px 0}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.fs{margin:20px 0 8px;padding-top:12px;border-top:1px solid var(--line);color:var(--navy2);font-size:15px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.g3 .span3{grid-column:1/-1}
+.conf{background:#fde6ee;color:#b00c3b;font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;letter-spacing:.5px;margin-left:4px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 4px}.ck{display:inline-flex!important;align-items:center;gap:6px;font-weight:500!important;margin:0 14px 0 0!important}
+input[type=checkbox]{width:auto;padding:0}
+.kvg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.kv{background:#f7f9fd;border:1px solid var(--line);border-radius:9px;padding:8px 10px}.kv span{display:block;font-size:11px;color:var(--mut)}.kv b{font-weight:600;word-break:break-word}
+@media(max-width:700px){.g3,.kvg{grid-template-columns:1fr}}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.frow>input{flex:2;min-width:170px}.frow>select{flex:1.2;min-width:170px}.frow>textarea{flex:2;min-width:200px}
+.frow .fix{flex:1.2;min-width:170px;color:var(--mut);font-size:13px;padding:0 4px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -129,7 +139,7 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const fmt=s=>s?new Date(s+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
 const KEY='gms_v4', SES='gms_session';
 try{localStorage.removeItem('gms_v3');localStorage.removeItem('gms_proto_v2');localStorage.removeItem('gms_proto_v1')}catch(_){}
-const ENC=/*__ENC__*/{"s":"8vcz74RZr2o3s5smDGhYRw==","i":"zvFU41jgj7rSogwW","n":600000,"d":"2u+/Vn0JvsagZBn8H+x9QO+5b56JVFXacM7DuXEMJacIF8YGEsT23Zf9KAkZbQSvJX40/ygzir6dOoPzq9tU94P70Ev8skrrLndaEQKX9ApNdpT+4G8R2VVuM8C5P7hpBgscKXergY/Us27YaA=="};
+const ENC=/*__ENC__*/{"s":"5xZlo/QJGZ/HTDOZIn1Lcw==","i":"4OG7VPziWd148wHY","n":600000,"d":"6Wv+ORfi5pgVdxnszuvUc2JsHIs8j2Q9cSr/6mixEaosvXYAx7xNQBKe+urm6Po31RrOPCCCNG5X+NrzPNU+SBTKqmssYZNqCwQWYgjLq2TwVfrj1Xc9dOUM6Iypa7wNtB+Cr8ACduaeViJDxA=="};
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
 const toks=n=>clean(n).toUpperCase().replace(/[.,]/g,' ').split(' ').filter(t=>t.length>2);
 const tc=s=>String(s).toLowerCase().replace(/(^|[\s,.\-'(])([a-zñ])/g,(m,a,b)=>a+b.toUpperCase());
@@ -185,14 +195,14 @@ const M={
 };
 
 /* ---------- routing ---------- */
-const NAV=[['dashboard','▦','Dashboard'],['calendar','📅','Guidance Calendar'],['students','👥','Student Profiles'],['heeadsss','🩺','HEEADSSS Screening','NEW'],['cpp','🛡','Child Protection (CPP)','DO 40'],['violations','⚠','Violation Records'],['tags','🏷','Total Cases'],['interventions','✨','Interventions'],['counseling','💬','Counseling'],['history','🕘','Case History'],['reports','📄','Reports'],['files','📁','Files & Import'],['audit','🔒','Audit Log'],['settings','⚙','Settings']];
+const NAV=[['dashboard','▦','Dashboard'],['calendar','📅','Guidance Calendar'],['students','👥','Student Profiles'],['fields','🧩','Manage Fields'],['heeadsss','🩺','HEEADSSS Screening','NEW'],['cpp','🛡','Child Protection (CPP)','DO 40'],['violations','⚠','Violation Records'],['tags','🏷','Total Cases'],['interventions','✨','Interventions'],['counseling','💬','Counseling'],['history','🕘','Case History'],['reports','📄','Reports'],['files','📁','Files & Import'],['audit','🔒','Audit Log'],['settings','⚙','Settings']];
 let route='dashboard', calMonth=new Date(), maskCPP=false;
-function go(r){route=r;if(r==='tags')TG='';render()}
+function go(r){route=r;if(r==='tags')TG='';if(r!=='fields')FW=null;render()}
 function render(){
   $('.sn') && document.querySelectorAll('.sn').forEach(e=>e.textContent=DB.settings.school);
   $('#nav').innerHTML=`<div class="org"><small>● DEPARTMENT OF EDUCATION</small><b>${esc(DB.settings.school)}</b><div class="sub" style="color:#8fa0d6">SY ${esc(DB.settings.sy)}</div></div>`+
     NAV.map(n=>`<a class="${route===n[0]?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}${n[3]?`<span class="tag">${n[3]}</span>`:''}</a>`).join('')+`<a class="out" onclick="logout()">⎋ Lock</a>`;
-  const fn={dashboard,calendar,history,reports,audit,settings,heeadsss,tags,files:filesPage}[route];
+  const fn={dashboard,calendar,history,reports,audit,settings,heeadsss,tags,fields:fieldsPage,files:filesPage}[route];
   $('#main').innerHTML=''; $('#main').scrollTop=0;
   if(fn)fn(); else crud(route);
 }
@@ -224,15 +234,16 @@ function crud(k){
   const filters=m.filter.map(f=>{const vals=[...new Set(DB[m.key].map(r=>r[f]))];return `<select onchange="Q.${k}.f.${f}=this.value;crud('${k}')"><option value="">All ${f}</option>${vals.map(v=>`<option ${String(q.f[f])===String(v)?'selected':''}>${esc(v)}</option>`).join('')}</select>`}).join('');
   const isCPP=k==='cpp';window._rows=rows;const isS=k==='students',allSel=isS&&rows.length>0&&rows.every(r=>SEL.has(r.id));
   $('#main').innerHTML=`<div class="${isCPP&&maskCPP?'mask':''}">
-  <div class="card ph"><div><h2>${m.title}</h2><p>${m.sub}</p></div><div>${isCPP?`<button class="btn sec" onclick="maskCPP=!maskCPP;crud('cpp')">👁 ${maskCPP?'Show':'Mask'} Identities</button> `:''}<button class="btn" onclick="form('${k}')">＋ ${m.add}</button></div></div>
+  <div class="card ph"><div><h2>${m.title}</h2><p>${m.sub}</p></div><div>${isCPP?`<button class="btn sec" onclick="maskCPP=!maskCPP;crud('cpp')">👁 ${maskCPP?'Show':'Mask'} Identities</button> `:''}<button class="btn" onclick="openForm('${k}')">＋ ${m.add}</button></div></div>
   ${isCPP?`<div class="notice"><b>CONFIDENTIALITY MANDATE (DEPED ORDER NO. 40, S. 2012).</b> All records, statements and identities of children must be kept strictly confidential. Unauthorized disclosure is punishable by administrative and legal sanctions.</div>`:''}
   <div class="card"><div class="tools" style="margin-top:0"><input placeholder="Search…" value="${esc(q.s)}" oninput="Q.${k}.s=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{crud('${k}');const i=document.querySelector('.tools input');i.focus();i.setSelectionRange(99,99)},250)">${filters}<button class="btn sec" onclick="Q.${k}={s:'',f:{}};crud('${k}')">↻ Reset</button></div>
   ${isS&&SEL.size?`<div class="selbar"><b>${SEL.size} selected</b>${!allSel?`<button class="btn sec sm" onclick="selAll(true)">Select all ${rows.length} matching</button>`:''}<button class="btn sec sm" onclick="SEL.clear();crud('students')">Clear</button><button class="btn red sm" onclick="delSelected()">🗑 Delete selected</button></div>`:''}
   <table><thead><tr>${isS?`<th style="width:34px"><input type="checkbox" title="Select all matching" ${allSel?'checked':''} onclick="selAll(this.checked)"></th>`:''}${m.cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>Actions</th></tr></thead><tbody>
-  ${rows.slice(0,100).map(r=>`<tr>${isS?`<td><input type="checkbox" ${SEL.has(r.id)?'checked':''} onclick="selOne('${r.id}',this.checked)"></td>`:''}${m.cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td class="act">${k==='students'?`<button class="btn sm" onclick="profile('${r.id}')">Profile</button>`:''}<button class="btn sec sm" onclick="form('${k}','${r.id}')">Edit</button><button class="btn sec sm" onclick="del('${k}','${r.id}')">Delete</button></td></tr>`).join('')||`<tr><td colspan="${m.cols.length+1}" class="empty">No records found.</td></tr>`}
+  ${rows.slice(0,100).map(r=>`<tr>${isS?`<td><input type="checkbox" ${SEL.has(r.id)?'checked':''} onclick="selOne('${r.id}',this.checked)"></td>`:''}${m.cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td class="act">${k==='students'?`<button class="btn sm" onclick="profile('${r.id}')">Profile</button>`:''}<button class="btn sec sm" onclick="openForm('${k}','${r.id}')">Edit</button><button class="btn sec sm" onclick="del('${k}','${r.id}')">Delete</button></td></tr>`).join('')||`<tr><td colspan="${m.cols.length+1}" class="empty">No records found.</td></tr>`}
   </tbody></table><div class="sub" style="padding:12px 4px 0">Showing ${Math.min(100,rows.length)} of ${rows.length} matching record(s) (${DB[m.key].length} total)${rows.length>100?' — use search or filters to narrow down':''}</div></div></div>`;
 }
-function form(k,id,pre){
+function openForm(k,id,pre){
+  if(k==='students')return studentForm(id);
   const m=M[k], r=id?DB[m.key].find(x=>x.id===id):Object.assign({},pre||{});
   const f=m.fields.map(([key,label,type,req,opts])=>{
     let v=r[key]??(type==='date'&&!id?today():''), inp;
@@ -387,6 +398,122 @@ function tagDetail(t,rows){
 }
 function tagOpen(i){const e=_tr[i];if(e.student)return profile(e.student);const h=DB.heeadsss.find(x=>x.id===e.hid);if(h)profile(ensureStudent(h))}
 
+/* ---------- full student information form ---------- */
+const YN=['','Yes','No'];
+const GR=[1,2,3,4,5,6,7,8,9,10,11,12];
+const SF=[
+ ['Personal Information',[
+  ['lrn','LRN','text'],['last','Last name','text',1],['first','First name','text',1],['middle','Middle name','text'],['ext','Extension name (Jr., III)','text'],['sex','Sex','select',1,[['M','Male'],['F','Female']]],
+  ['birthday','Birthday','date'],['age','Age','age'],['birthplace','Place of birth','text'],['tongue','Mother tongue','text'],['ethnic','Ethnic group','text'],['religion','Religion','text'],
+  ['ip','Indigenous Peoples (IP)','select',0,YN],['iptribe','IP tribe / group','text'],['fourps','4Ps beneficiary','select',0,YN],['fourpsid','4Ps household ID','text']]],
+ ['Class Information',[
+  ['grade','Grade level','select',1,GR],['section','Section','text',1],['adviser','Adviser','text'],['status','Status','select',1,['Active','Monitoring','Transferred']]]],
+ ['Address and Contact',[
+  ['address','Current address','textarea'],['permaddress','Permanent address','textarea'],['contact','Contact number','text']]],
+ ['Parent / Guardian Information',[
+  ['mother','Mother\'s name','text'],['motherocc','Mother\'s occupation','text'],['father','Father\'s name','text'],['fatherocc','Father\'s occupation','text'],
+  ['guardian','Guardian name','text'],['guardianrel','Guardian relationship','text'],['guardiancontact','Guardian\'s contact number','text']]],
+ ['Home and Family',[
+  ['livingwith','Living with','checks',0,['Both parents','Mother only','Father only','Relatives','Guardian','Others']],
+  ['marital','Parents\' marital status','select',0,['','Married','Living together','Separated','Widowed','Single parent','Other']],['siblings','Number of siblings','number'],
+  ['income','Family monthly income','select',0,['','Below 5,000','5,000 – 9,999','10,000 – 19,999','20,000 – 39,999','40,000 and above'],1],
+  ['housing','Housing','select',0,['','Owned','Rented','Shared with relatives','Informal settler','Other']],
+  ['internet','Internet access at home','select',0,['','None','Mobile data','Wi-Fi','Both mobile data and Wi-Fi']],
+  ['travel','Mode of travel to school','select',0,['','Walking','Bicycle','Motorcycle','Tricycle','Jeepney','Bus','Private vehicle','School service','Boat','Other']],
+  ['distance','Distance from school','select',0,['','Less than 1 km','1 – 3 km','3 – 5 km','5 – 10 km','More than 10 km']]]],
+ ['Health',[
+  ['medical','Medical condition','textarea',0,null,1],['allergies','Allergies','text',0,null,1],['disability','Disability / PWD','text',0,null,1],['medication','Regular medication','text',0,null,1],
+  ['sensory','Vision or hearing concern','select',0,['','None','Vision','Hearing','Vision and hearing'],1]]],
+ ['Learning and Interests',[
+  ['hobbies','Hobbies','text'],['talents','Special talents','text'],['favsubject','Favorite subject','text'],['helpsubject','Subject needing help','text'],['career','Career interest','text']]],
+ ['Special Circumstances',[
+  ['ofw','Child of an OFW','select',0,YN,1],['working','Working student','select',0,YN,1],['cnotes','Counselor\'s notes','textarea',0,null,1]]]
+];
+const ageOf=b=>{if(!b)return '';const d=new Date(b+'T00:00');if(isNaN(d))return '';const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0?String(a):''};
+function fieldHtml(f,s){
+  const [k,l,t,req,opts,conf]=f;const v=s[k]??'';
+  const lab=`<label>${l}${req?' *':''}${conf?' <span class="conf">CONFIDENTIAL</span>':''}</label>`;
+  if(t==='select')return `<div>${lab}<select name="${k}">${opts.map(o=>{const [ov,ol]=Array.isArray(o)?o:[o,o];return `<option value="${esc(ov)}" ${String(ov)===String(v)?'selected':''}>${esc(ol)}</option>`}).join('')}</select></div>`;
+  if(t==='textarea')return `<div class="span3">${lab}<textarea name="${k}" rows="2">${esc(v)}</textarea></div>`;
+  if(t==='checks')return `<div class="span3">${lab}<div class="checks">${opts.map(o=>`<label class="ck"><input type="checkbox" name="${k}" value="${esc(o)}" ${(Array.isArray(v)?v:[]).includes(o)?'checked':''}> ${o}</label>`).join('')}</div></div>`;
+  if(t==='age')return `<div>${lab}<input id="ageout" value="${esc(ageOf(s.birthday))}" disabled></div>`;
+  return `<div>${lab}<input name="${k}" type="${t}" value="${esc(v)}" ${req?'required':''} ${k==='birthday'?'onchange="$(\'#ageout\').value=ageOf(this.value)"':''}></div>`;
+}
+function studentForm(id){
+  let s=id?{...DB.students.find(x=>x.id===id)}:{status:'Active',grade:7,sex:'M'};
+  if(id&&!s.last&&!s.first&&s.name){const i=s.name.indexOf(',');s.last=i>0?s.name.slice(0,i).trim():s.name;s.first=i>0?s.name.slice(i+1).trim():''}
+  $('#modal').innerHTML=`<div class="modal"><form class="mbox" style="max-width:920px" onsubmit="studentSave(event,'${id||''}')"><h3>${id?'Edit':'Add'} student profile</h3><div class="sub">Fields marked * are required. Everything else can be filled in or changed later.</div>
+  ${SFX().map(([title,fs])=>`<h4 class="fs">${title}</h4><div class="g3">${fs.map(f=>fieldHtml(f,s)).join('')}</div>`).join('')}
+  <div class="mfoot"><button type="button" class="btn sec" onclick="${id?`profile('${id}')`:'closeModal()'}">Cancel</button><button class="btn">Save profile</button></div></form></div>`;
+}
+function studentSave(e,id){
+  e.preventDefault();const fd=new FormData(e.target),o={};
+  SFX().forEach(([,fs])=>fs.forEach(([k,,t])=>{if(t==='age')return;o[k]=t==='checks'?fd.getAll(k):String(fd.get(k)??'').trim()}));
+  ['last','first','middle','ext','adviser','guardian','mother','father'].forEach(k=>o[k]=fixCase(o[k]));
+  o.name=`${o.last}, ${o.first}${o.middle?' '+o.middle:''}${o.ext?' '+o.ext:''}`;o.grade=Number(o.grade);
+  let s;if(id){s=DB.students.find(x=>x.id===id);Object.assign(s,o)}else{s=Object.assign({id:'s'+Date.now().toString(36)},o);DB.students.push(s)}
+  (DB.heeadsss||[]).filter(h=>h.student===s.id).forEach(h=>{h.name=s.name;h.sex=s.sex;h.grade=s.grade;h.section=s.section});
+  sortStudents(DB.students);log(id?'Updated':'Created','Student profile · '+s.name);save();toast(id?'Profile updated':'Student added');render();profile(s.id);
+}
+function detailsHtml(s){
+  const skip=['lrn','last','first','middle','ext','grade','section','adviser','status','sex','age','guardian','contact'];
+  const parts=SFX().map(([title,fs])=>{
+    const items=fs.map(f=>{const k=f[0];if(skip.includes(k))return '';let v=s[k];if(Array.isArray(v))v=v.join(', ');if(!v)return '';
+      if(k==='birthday')v=fmt(v)+(ageOf(v)?' (age '+ageOf(v)+')':'');
+      return `<div class="kv"><span>${esc(f[1])}${f[5]?' 🔒':''}</span><b>${esc(v)}</b></div>`}).filter(Boolean);
+    return items.length?`<h4 style="margin:14px 0 6px">${title}</h4><div class="kvg">${items.join('')}</div>`:'';
+  }).join('');
+  return parts||'<p class="sub" style="margin:14px 0 0">No other details yet. Click <b>Edit profile</b> to fill in the learner\'s information.</p>';
+}
+
+/* ---------- manage fields ---------- */
+const LOCKED=['lrn','last','first','sex','grade','section','status'];
+function defaultSchema(){
+  return SF.map(([title,fs])=>({id:'sec_'+title.replace(/\W+/g,'').toLowerCase(),title,fields:fs.map(([key,label,type,req,opts,conf])=>({
+    key,label,type,req:!!req,conf:!!conf,locked:LOCKED.includes(key),
+    opts:(opts||[]).filter(o=>o!==''&&!(Array.isArray(o)&&o[0]===''))}))}));
+}
+const SFX=()=>(DB.schema||(DB.schema=defaultSchema())).map(sec=>[sec.title,sec.fields.map(f=>{
+  const sel=f.type==='select'||f.type==='checks';let o=sel?(f.opts||[]):null;
+  if(f.type==='select'&&!f.req&&!f.locked)o=['',...o];
+  return [f.key,f.label,f.type,f.req?1:0,o,f.conf?1:0]})]);
+let FW=null;
+const TYPE_LABELS={text:'Short text',textarea:'Long text',select:'Choose one (dropdown)',checks:'Choose many (checkboxes)',date:'Date',number:'Number',age:'Age (automatic)'};
+function fieldRow(si,fi,f){
+  const multi=(f.type==='select'||f.type==='checks')&&!f.locked;
+  const optTxt=(f.opts||[]).map(o=>Array.isArray(o)?o.join(' | '):o).join('\n');
+  const types=['text','textarea','date','number','select','checks'].concat(f.type==='age'?['age']:[]);
+  return `<div class="frow"><input value="${esc(f.label)}" placeholder="Field name" oninput="FW[${si}].fields[${fi}].label=this.value">
+  ${f.locked?`<span class="fix">${TYPE_LABELS[f.type]}</span>`:`<select onchange="FW[${si}].fields[${fi}].type=this.value;fieldsPage()">${types.map(t=>`<option value="${t}" ${t===f.type?'selected':''}>${TYPE_LABELS[t]}</option>`).join('')}</select>`}
+  ${multi?`<textarea rows="2" placeholder="Choices, one per line" oninput="FW[${si}].fields[${fi}].opts=this.value.split('\\n').map(x=>x.trim()).filter(Boolean)">${esc(optTxt)}</textarea>`:''}
+  <label class="ck"><input type="checkbox" ${f.conf?'checked':''} onchange="FW[${si}].fields[${fi}].conf=this.checked"> confidential</label>
+  <button class="btn sm" onclick="fMoveF(${si},${fi},-1)">↑</button><button class="btn sm" onclick="fMoveF(${si},${fi},1)">↓</button>
+  ${f.locked?'<span class="sub">required</span>':`<label class="ck"><input type="checkbox" ${f.req?'checked':''} onchange="FW[${si}].fields[${fi}].req=this.checked"> required</label><button class="btn red sm" title="Delete field" onclick="fDelF(${si},${fi})">✕</button>`}</div>`;
+}
+function fieldsPage(){
+  if(!FW)FW=JSON.parse(JSON.stringify(DB.schema||defaultSchema()));
+  $('#main').innerHTML=`<div class="card ph"><div><h2>Manage Fields</h2><p>Rename, reorder, add or remove what you record for each learner. Confidential fields are marked 🔒 on the profile. Changes apply when you press Save.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" onclick="fAddSec()">＋ Add section</button><button class="btn sec" onclick="fReset()">Reset to default</button><button class="btn" onclick="fieldsSave()">Save changes</button></div></div>
+  ${FW.map((sec,si)=>`<div class="card"><div class="frow"><input value="${esc(sec.title)}" style="font-weight:700;max-width:380px" oninput="FW[${si}].title=this.value"><button class="btn sm" onclick="fMoveS(${si},-1)">↑</button><button class="btn sm" onclick="fMoveS(${si},1)">↓</button><button class="btn red sm" onclick="fDelS(${si})" ${sec.fields.some(f=>f.locked)?'disabled title="This section holds required fields"':''}>Delete section</button></div>
+  ${sec.fields.map((f,fi)=>fieldRow(si,fi,f)).join('')}
+  <button class="btn sec sm" style="margin-top:12px" onclick="fAdd(${si})">＋ Add field</button></div>`).join('')}`;
+}
+const rk=()=>'x_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function fAddSec(){FW.push({id:'sec'+rk(),title:'New section',fields:[]});fieldsPage()}
+function fAdd(si){FW[si].fields.push({key:rk(),label:'New field',type:'text',req:false,conf:false,locked:false,opts:[]});fieldsPage()}
+function fMoveF(si,fi,d){const a=FW[si].fields,j=fi+d;if(j<0||j>=a.length)return;[a[fi],a[j]]=[a[j],a[fi]];fieldsPage()}
+function fMoveS(si,d){const j=si+d;if(j<0||j>=FW.length)return;[FW[si],FW[j]]=[FW[j],FW[si]];fieldsPage()}
+function fDelF(si,fi){FW[si].fields.splice(fi,1);fieldsPage()}
+function fDelS(si){if(FW[si].fields.some(f=>f.locked))return;FW.splice(si,1);fieldsPage()}
+function fReset(){ask('Reset all sections and fields to the original list? Custom fields you added will be removed when you save.',()=>{FW=defaultSchema();fieldsPage()})}
+function fieldsSave(){
+  if(FW.some(s=>!s.title.trim()||s.fields.some(f=>!f.label.trim()))){toast('Every section and field needs a name');return}
+  const oldKeys=(DB.schema||[]).flatMap(s=>s.fields.map(f=>f.key)),newKeys=new Set(FW.flatMap(s=>s.fields.map(f=>f.key)));
+  const removed=oldKeys.filter(k=>!newKeys.has(k));
+  const apply=()=>{removed.forEach(k=>DB.students.forEach(s=>{delete s[k]}));DB.schema=JSON.parse(JSON.stringify(FW));log('Fields','Updated student fields');save();FW=null;toast('Fields saved');fieldsPage()};
+  removed.length?ask(removed.length+' field(s) will be removed, and the values entered in them will be deleted from all student profiles. Continue?',apply):apply();
+}
+
 /* ---------- audit ---------- */
 function audit(){
   $('#main').innerHTML=`<div class="card"><h2 style="margin:0">Audit Log</h2><p class="sub">Logins, changes and imports on this device.</p><table><thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead><tbody>${DB.audit.map(a=>`<tr><td>${esc(a.t)}</td><td>${chip(a.a,'b')}</td><td>${esc(a.d)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No activity yet.</td></tr>'}</tbody></table></div>`;
@@ -412,10 +539,11 @@ function profile(id){
   <div class="ph"><div><h3 style="font-size:20px">${esc(s.name)}</h3><div class="sub">${s.sex==='M'?'Male':s.sex==='F'?'Female':''} · Grade ${s.grade} – ${esc(s.section)} · Adviser: ${esc(s.adviser||'—')}</div></div>${stat(s.status)}</div>
   <div class="row2" style="margin-top:14px"><div class="ev"><div><div class="sub">LRN</div><b>${esc(s.lrn)||'—'}</b></div></div><div class="ev"><div><div class="sub">Parent / contact</div><b>${esc(s.guardian)||'—'}</b> <span class="sub">${esc(s.contact)}</span></div></div></div>
   <div class="stats" style="margin:12px 0 0;grid-template-columns:repeat(4,1fr)">${[['Violations','violations'],['Interventions','interventions'],['Counseling','counseling'],['CPP','cpp']].map(([l,k])=>`<div class="stat" style="cursor:default;padding:10px"><small>${l}</small><b style="font-size:22px;margin-top:4px">${n(k)}</b></div>`).join('')}</div>
+  ${detailsHtml(s)}
   ${h?`<h4 style="margin:16px 0 6px">HEEADSSS screening</h4><div>${chip(h.risk,RC[h.risk])} ${pos.map(p=>chip(p,'')).join(' ')}${h.items[10]==='1'?' '+chip('Willing to seek help','g'):''}</div><p class="sub" style="margin:6px 0 0">${STEP[h.risk]}</p>`:''}
   <div class="ph" style="margin-top:16px"><h4 style="margin:0">Meetings (${ms.length})</h4><button class="btn" onclick="meetingForm('${id}','',null,1)">＋ Schedule meeting</button></div>
   ${ms.map(m=>`<div class="ev" style="cursor:pointer" onclick="meetingView('${m.id}',1)">${stat(m.status)}<div><b>${fmt(m.date)} · ${tfmt(m.time)}</b><div class="sub">${esc(m.type)}${m.notes?' — '+esc(m.notes):''}</div></div></div>`).join('')||'<div class="empty" style="padding:14px">No meetings yet.</div>'}
-  <div class="mfoot" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" onclick="form('students','${id}')">✎ Edit profile</button><button class="btn sec" onclick="form('students')">＋ New student</button><button class="btn red" onclick="closeModal();deleteStudent('${id}')">Delete profile</button></div><button class="btn sec" onclick="closeModal()">Close</button></div></div></div>`;
+  <div class="mfoot" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" onclick="openForm('students','${id}')">✎ Edit profile</button><button class="btn sec" onclick="openForm('students')">＋ New student</button><button class="btn red" onclick="closeModal();deleteStudent('${id}')">Delete profile</button></div><button class="btn sec" onclick="closeModal()">Close</button></div></div></div>`;
 }
 function meetingForm(sid,date,id,back){
   const m=id?DB.meetings.find(x=>x.id===id):{student:sid||'',date:date||today(),time:'09:00',type:MT[0],notes:''};
@@ -603,7 +731,7 @@ async function restoreFile(f){
   if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){toast('That file is not a valid backup.');return}
   const d=j&&j.data;if(!j||j.app!=='gms'||!d||!Array.isArray(d.students)){toast('That file is not a backup from this system.');return}
   askStrong('Restore the backup from '+(j.exported||'').slice(0,10)+'? It has '+d.students.length+' students and '+(d.meetings||[]).length+' meetings. This replaces everything currently in the system.',false,()=>{
-    DB=Object.assign({settings:DB.settings,heeadsss:[],violations:[],interventions:[],counseling:[],cpp:[],meetings:[],files:[],audit:[]},d);DB.v=3;normalizeNames();
+    DB=Object.assign({settings:DB.settings,heeadsss:[],violations:[],interventions:[],counseling:[],cpp:[],meetings:[],files:[],audit:[]},d);DB.v=3;if(!DB.schema)DB.schema=defaultSchema();normalizeNames();
     log('Restore','Backup '+f.name);save();UP=null;render();toast('Backup restored');
   },'Yes, restore','Restore this backup?');
 }
@@ -636,7 +764,7 @@ function settings(){
   $('#main').innerHTML=`<div class="card"><h2 style="margin:0">Settings</h2><p class="sub">Customize the system for your school.</p><form onsubmit="saveSettings(event)" style="max-width:480px"><label>School name</label><input name="school" value="${esc(DB.settings.school)}"><label>School year</label><input name="sy" value="${esc(DB.settings.sy)}"><div style="margin-top:18px"><button class="btn">Save settings</button> <button type="button" class="btn sec" onclick="resetData()">Erase all data on this device</button></div></form></div>`;
 }
 function saveSettings(e){e.preventDefault();Object.assign(DB.settings,Object.fromEntries(new FormData(e.target)));log('Updated','Settings');save();toast('Saved ✓');document.querySelectorAll('.sn').forEach(x=>x.textContent=DB.settings.school);render()}
-function resetData(){ask('Erase ALL data on this device? Students, screening records, cases, meetings and uploaded files will be removed. Download a backup first if you may need it.',()=>{DB=seedFrom({students:[],heeadsss:[],settings:DB.settings});save();log('Erase','All data erased');route='dashboard';render();toast('All data erased')})}
+function resetData(){ask('Erase ALL data on this device? Students, screening records, cases, meetings and uploaded files will be removed. Download a backup first if you may need it.',()=>{const sch=DB.schema;DB=seedFrom({students:[],heeadsss:[],settings:DB.settings});DB.schema=sch;save();log('Erase','All data erased');route='dashboard';render();toast('All data erased')})}
 
 /* ---------- auth ---------- */
 let busy=false;
@@ -646,7 +774,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;const pw=$('#lp').
   busy=false;$('#lb').textContent='Enter'};
 function begin(d){
   ORIG=d;let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(_){}
-  DB=(s&&s.v===3&&s.students)?s:seedFrom(d);DB.meetings=DB.meetings||[];DB.files=DB.files||[];normalizeNames();
+  DB=(s&&s.v===3&&s.students)?s:seedFrom(d);DB.meetings=DB.meetings||[];DB.files=DB.files||[];if(!DB.schema)DB.schema=defaultSchema();normalizeNames();
   ME={name:'Guidance Office'};$('#login').classList.add('hidden');$('#app').classList.remove('hidden');
   document.querySelectorAll('.sn').forEach(e=>e.textContent=DB.settings.school);log('Login','');route='dashboard';render();
 }
