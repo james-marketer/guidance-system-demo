@@ -129,9 +129,12 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const fmt=s=>s?new Date(s+'T00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
 const KEY='gms_v4', SES='gms_session';
 try{localStorage.removeItem('gms_v3');localStorage.removeItem('gms_proto_v2');localStorage.removeItem('gms_proto_v1')}catch(_){}
-const ENC=/*__ENC__*/{"s":"Zoj3H+PEEVeD/f/T/OOwmA==","i":"uDKoFa3NMNc/g2Rm","n":600000,"d":"WOW8usAN+e9sMHHvmhgD3j9hmYZP2q5quLewUPZGNq+4udom8DZri+00pI6XHZemqIn2hQgyKkCtfDjYP8pzxAadShgyu2A3wRocBkZu5B73ZhCOnTcjW9Wz9g6OJrtTwHxYsZC1/1Awfju4Ng=="};
+const ENC=/*__ENC__*/{"s":"8vcz74RZr2o3s5smDGhYRw==","i":"zvFU41jgj7rSogwW","n":600000,"d":"2u+/Vn0JvsagZBn8H+x9QO+5b56JVFXacM7DuXEMJacIF8YGEsT23Zf9KAkZbQSvJX40/ygzir6dOoPzq9tU94P70Ev8skrrLndaEQKX9ApNdpT+4G8R2VVuM8C5P7hpBgscKXergY/Us27YaA=="};
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
 const toks=n=>clean(n).toUpperCase().replace(/[.,]/g,' ').split(' ').filter(t=>t.length>2);
+const tc=s=>String(s).toLowerCase().replace(/(^|[\s,.\-'(])([a-zñ])/g,(m,a,b)=>a+b.toUpperCase());
+const fixCase=s=>(s&&s===String(s).toUpperCase()&&/[A-Z]/.test(s))?tc(s):s;
+function normalizeNames(){if(!DB)return;(DB.students||[]).forEach(s=>{s.name=fixCase(s.name);s.adviser=fixCase(s.adviser)});(DB.heeadsss||[]).forEach(h=>{h.name=fixCase(h.name)})}
 const sortStudents=a=>a.sort((x,y)=>(x.grade-y.grade)||String(x.section).localeCompare(y.section)||String(x.name).localeCompare(y.name));
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(pw){
@@ -243,7 +246,7 @@ function form(k,id,pre){
 }
 function saveForm(e,k,id){
   e.preventDefault(); const m=M[k], fd=Object.fromEntries(new FormData(e.target));
-  if(k==='students')fd.grade=Number(fd.grade);
+  if(k==='students'){fd.grade=Number(fd.grade);fd.name=fixCase(fd.name);fd.adviser=fixCase(fd.adviser)}
   if(id){Object.assign(DB[m.key].find(x=>x.id===id),fd);log('Updated',m.title+' · '+id)}
   else{const rec=Object.assign({id:k[0]+Date.now()},fd); if(m.prefix)rec.code=nextCode(DB[m.key],m.prefix); DB[m.key].push(rec); log('Created',m.title+' · '+(rec.code||rec.name))}
   if(k==='students'){
@@ -566,6 +569,7 @@ async function onFiles(list){
   UP=plan;filesPage();
 }
 function mergeImport(plan){
+  plan.students.forEach(p=>{p.name=fixCase(p.name);p.adviser=fixCase(p.adviser)});plan.heeadsss.forEach(p=>{p.name=fixCase(p.name)});(plan.cases||[]).forEach(p=>{p.name=fixCase(p.name)});(plan.meetings||[]).forEach(p=>{p.name=fixCase(p.name)});
   const S=DB.students.map(s=>({...s})),H=(DB.heeadsss||[]).map(h=>({...h}));
   const key=s=>toks(s.name).sort().join('|')+'|'+s.grade;
   const idx=new Map(S.map(s=>[key(s),s]));
@@ -599,7 +603,7 @@ async function restoreFile(f){
   if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){toast('That file is not a valid backup.');return}
   const d=j&&j.data;if(!j||j.app!=='gms'||!d||!Array.isArray(d.students)){toast('That file is not a backup from this system.');return}
   askStrong('Restore the backup from '+(j.exported||'').slice(0,10)+'? It has '+d.students.length+' students and '+(d.meetings||[]).length+' meetings. This replaces everything currently in the system.',false,()=>{
-    DB=Object.assign({settings:DB.settings,heeadsss:[],violations:[],interventions:[],counseling:[],cpp:[],meetings:[],files:[],audit:[]},d);DB.v=3;
+    DB=Object.assign({settings:DB.settings,heeadsss:[],violations:[],interventions:[],counseling:[],cpp:[],meetings:[],files:[],audit:[]},d);DB.v=3;normalizeNames();
     log('Restore','Backup '+f.name);save();UP=null;render();toast('Backup restored');
   },'Yes, restore','Restore this backup?');
 }
@@ -642,7 +646,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();if(busy)return;const pw=$('#lp').
   busy=false;$('#lb').textContent='Enter'};
 function begin(d){
   ORIG=d;let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(_){}
-  DB=(s&&s.v===3&&s.students)?s:seedFrom(d);DB.meetings=DB.meetings||[];DB.files=DB.files||[];
+  DB=(s&&s.v===3&&s.students)?s:seedFrom(d);DB.meetings=DB.meetings||[];DB.files=DB.files||[];normalizeNames();
   ME={name:'Guidance Office'};$('#login').classList.add('hidden');$('#app').classList.remove('hidden');
   document.querySelectorAll('.sn').forEach(e=>e.textContent=DB.settings.school);log('Login','');route='dashboard';render();
 }
